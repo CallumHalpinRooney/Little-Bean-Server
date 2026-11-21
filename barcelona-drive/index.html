@@ -140,6 +140,15 @@ button:focus-visible{outline:2px solid var(--taxi);outline-offset:2px}
 
 /* police */
 #wanted{border-left:4px solid var(--bad)}
+.lb{position:fixed;left:0;right:0;height:0;background:#000;z-index:8;transition:height .6s ease;pointer-events:none}#lbT{top:0}#lbB{bottom:0}body.cine .lb{height:12vh}
+#cine{position:fixed;left:50%;bottom:calc(12vh + 18px);transform:translate(-50%,30px);width:min(640px,calc(100vw - 32px));z-index:9;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;text-align:left}
+body.cine #cine{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#cineTitle{font-family:var(--display);font-weight:900;font-size:clamp(34px,7vw,64px);color:var(--taxi);text-transform:uppercase;text-shadow:0 4px 0 #000;line-height:1;margin-bottom:10px}
+.cineRow{display:flex;gap:12px;align-items:center;background:rgba(10,12,16,.85);border:1px solid var(--line);border-radius:10px;padding:10px 14px}#cineFace{font-size:44px;line-height:1}#cineWho{color:#ff9bd4;font-size:15px}#cineLine{font-size:17px;line-height:1.35;margin-top:2px}
+#cineDesc{font-size:13px;color:#ddd;margin:8px 2px;text-shadow:0 1px 2px #000}#cineGo{background:var(--taxi);color:#111;border:0;border-radius:6px;padding:9px 18px;font-weight:800;font-size:16px}#cineGo kbd{background:rgba(0,0,0,.15);border-radius:3px;padding:0 5px;margin-left:4px}
+body.cine #bar,body.cine #tl,body.cine #speedo,body.cine #mapWrap,body.cine #plaque,body.cine #msg,body.cine #sub,body.cine #prompt{opacity:0;pointer-events:none}
+.newB{align-self:flex-start;background:#ff3b6b;color:#fff;font-weight:800;font-size:11px;border-radius:4px;padding:2px 7px;letter-spacing:.08em}.card .who{font-size:13px;background:rgba(255,255,255,.05);border-radius:6px;padding:6px 8px;line-height:1.35}
+#bMissions{background:var(--taxi);color:#111;border-color:var(--taxi)}#bMissions kbd{background:rgba(0,0,0,.15)}
 #blast{border-left:4px solid #ff3b6b}#blT{font-weight:800}#blS{font-size:12px;opacity:.85}.blBar{display:block;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:4px;overflow:hidden}.blBar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3b6b,#ffcf1f,#3be1ff,#7dff4f)}
 #splatScr{position:fixed;inset:0;pointer-events:none;z-index:5}#splatScr i{position:absolute;border-radius:46% 54% 40% 60%/55% 45% 58% 42%;opacity:.85;box-shadow:0 0 0 14px currentColor;filter:blur(1px)}#splatScr.fade{animation:splatF 2.6s ease-in forwards}@keyframes splatF{0%,50%{opacity:1}100%{opacity:0}}
 #wTitle{font-family:var(--display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.06em;color:#ff6b61}
@@ -262,6 +271,8 @@ body.touch #tl{top:calc(env(safe-area-inset-top,0px) + 60px)}
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="lbT" class="lb"></div><div id="lbB" class="lb"></div>
+<div id="cine"><div id="cineTitle"></div><div class="cineRow"><div id="cineFace"></div><div><b id="cineWho"></b><div id="cineLine"></div></div></div><div id="cineDesc"></div><button id="cineGo">Let's go! <kbd>E</kbd></button></div>
 <div id="splatScr" hidden></div>
 
 <div class="hud" id="tl">
@@ -272,7 +283,7 @@ body.touch #tl{top:calc(env(safe-area-inset-top,0px) + 60px)}
     <div id="wNote"></div>
   </div>
   <div class="chip" id="blast" hidden><div id="blT">🎨 Splat Blaster</div><div id="blS"></div><i class="blBar"><b id="blP"></b></i></div>
-  <div class="chip" id="sky" hidden><div style="font-weight:800">☁️ Sky Park</div><div id="skyS" style="font-size:12px;opacity:.85"></div></div>
+  <div class="chip" id="sky" hidden><div style="font-weight:800" id="skyT">🗺️ Explore</div><div id="skyS" style="font-size:12px;opacity:.85"></div></div>
   <div class="chip" id="scuba" hidden>
     <div id="sTitle">Scuba diving</div>
     <div class="meters" style="grid-template-columns:repeat(3,1fr)"><div><small>Depth</small><span id="sDepth">0 m</span></div><div><small>Air</small><span id="sAir">100%</span></div><div><small>Spotted</small><span id="sSpot">0</span></div></div>
@@ -367,6 +378,7 @@ body.touch #tl{top:calc(env(safe-area-inset-top,0px) + 60px)}
       <kbd>Space</kbd><span>Handbrake (drift)</span>
       <kbd>Shift</kbd><span>Going fast? Jump! Hold it in the air to fly</span>
       <kbd>Click · Z</kbd><span>Splat Blaster: click where to shoot paint (hold for more), Z shoots straight ahead. Pop balloons; gold ★ ones give power-ups</span>
+      <kbd>🗝️</kbd><span>Explore: 26 secret treasure chests hidden around Barcelona (rooftops, the mountain, the sky islands...). Look for the golden glow! Red-and-yellow ramps launch your car</span>
       <kbd>☁️</kbd><span>Sky Park: floating islands, glowing gates, tunnels and gold stars high over the city. Fly through without crashing, land on the islands to explore</span>
       <kbd>U</kbd><span>Graphics: Low (Chromebooks) · High · Insane</span>
       <kbd>E</kbd><span>Start a mission at a yellow marker</span>
@@ -3130,6 +3142,9 @@ const MISSIONS = [
     init(M) { const H = [1.2, 3, 7, 1.2, 10, 14, 5, 18, 9, 22]; M.crates = pathPts(LAP(), 10).map((p, k) => { const o = makeCrate(); o.position.set(p.x, groundH(p.x, p.z) + H[k], p.z); scene.add(o); M.props.push(o); return o; }); } },
   { id: 'blitz', name: '🎈 Balloon Blitz', type: 'blitz', desc: 'Balloons all over Plaça de Catalunya! Pop 12 with the Splat Blaster: click where to shoot, or press Z. Gold ★ balloons give power-ups.', start: onStreet(L.plcat, L.batllo), time: 100, target: 12,
     init(M) { M.pop0 = BLAST.pops; for (const B of BLAST.balloons) blPlaceBalloon(B, { x: M.def.start.x, z: M.def.start.z }, 70); } },
+  { id: 'heist', name: '💰 Heist Getaway', type: 'heist', desc: 'Stop at the bank on Passeig de Gràcia to grab the money bags. The alarm goes off: get to the hideout at the port before the police box you in!', start: onStreet(L.plcat, L.pedrera), time: 170,
+    cps: [{ ...cp(L.pedrera, 'Stop at the bank to grab the bags'), stop: 1 }, cp(L.colom, 'Get to the hideout at the port')] },
+  { id: 'takedown', name: '🚓 Takedown', type: 'takedown', desc: 'A thief in a stolen car is driving through town. Ram it 4 times or splat it 12 times with paint (click or Z) before it gets away!', start: onStreet(L.arc, L.glories), time: 100 },
   { id: 'stunt', name: '🤸 Stunt Show', type: 'stunt', desc: 'Score 5,000 stunt points at the race circuit: big jumps, long flights and high flying all score. Land safely to bank them, because a crash loses the lot!', start: { x: CIRC.x - 230, z: CIRC.z + 200, h: Math.PI / 2 }, time: 80, target: 5000 },
 ];
 
@@ -3221,10 +3236,139 @@ function skyUpdate(dt) {
     if (Math.abs(S.x - P.x) < 4 && Math.abs(S.z - P.z) < 4 && Math.abs(S.y - P.y) < 4) { S.m.visible = false; skyFound.s.push(S.id); skySave(); earn(15); blBurst(S.x, S.y, S.z, ['#ffd34a', '#fff3b0', '#ffffff'], 1.2); blSound('power'); skyHudT = 4; show('⭐ Star!', `${skyFound.s.length} of ${SKYSTARS.length} found`, 1.3); }
   }
   skyHudT -= dt; const show2 = skyHudT > 0 || (onCar && (player.air || 0) > 10) || plane.on;
-  $('sky').hidden = !show2; if (show2 && frame % 6 === 0) $('skyS').textContent = `🟣 ${skyFound.g.length}/${SKYG.length} gates · ⭐ ${skyFound.s.length}/${SKYSTARS.length} stars`;
+  $('sky').hidden = !show2; if (show2 && frame % 6 === 0) $('skyS').textContent = `🟣 ${skyFound.g.length}/${SKYG.length} gates · ⭐ ${skyFound.s.length}/${SKYSTARS.length} stars · 🗝️ ${chestFound.length}/${CHESTS.length} secrets`;
 }
 ANIM.push(dt => { try { skyUpdate(dt); } catch (e) { console.warn(e); } });
 
+/* ================= GPS: a glowing route along the real streets to your mission target ================= */
+let ADJ = null; const GPS = { mesh: null, pts: null, t: 0, key: '' };
+function gpsGraph() { ADJ = NODES.map ? [] : []; const n = NODES.length / 2; for (let i = 0; i < n; i++) ADJ.push([]); EDGES.forEach((e, i) => { if (e.cls >= 7 || e.len < 1) return; ADJ[e.a].push(i); ADJ[e.b].push(i); }); }
+function gpsRoute(sx, sz, tx, tz) {
+  if (!ADJ) gpsGraph();
+  const s = nearestNode(sx, sz, 400), t = nearestNode(tx, tz, 400); if (s < 0 || t < 0 || s === t) return null;
+  if (Math.hypot(nodeX(t) - tx, nodeZ(t) - tz) > 250) return null;
+  const N = ADJ.length, dist = new Float64Array(N).fill(1e18), prev = new Int32Array(N).fill(-1), heap = [[0, s]]; dist[s] = 0;
+  const push = it => { heap.push(it); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  let seen = 0;
+  while (heap.length) { const [d, u] = pop(); if (d > dist[u]) continue; if (u === t || ++seen > 60000) break;
+    for (const ei of ADJ[u]) { const e = EDGES[ei], v = e.a === u ? e.b : e.a, nd = d + e.len + Math.hypot(nodeX(v) - tx, nodeZ(v) - tz) * 0; if (nd < dist[v]) { dist[v] = nd; prev[v] = ei; push([nd, v]); } } }
+  if (prev[t] < 0) return null;
+  const out = []; let v = t; while (v !== s) { const e = EDGES[prev[v]], fwd = e.b === v, P = e.p, seg = []; for (let k = 0; k < P.length; k += 2) seg.push([P[k], P[k + 1]]); if (!fwd) seg.reverse(); out.unshift(...seg.slice(0, -1)); v = fwd ? e.a : e.b; }
+  out.unshift([sx, sz]); out.push([nodeX(t), nodeZ(t)], [tx, tz]); return out;
+}
+const GPS_MAT = new THREE.MeshBasicMaterial({ color: 0x3be1ff, transparent: true, opacity: .55, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6, fog: false });
+function gpsBuild(pts) {
+  const v = [], idx = [], W = 1.1; let k = 0;
+  // thin the line to a point every ~3 m so it hugs the road
+  const P = []; for (let i = 0; i < pts.length; i++) { if (i && i < pts.length - 1 && Math.hypot(pts[i][0] - P[P.length - 1][0], pts[i][1] - P[P.length - 1][1]) < 3) continue; P.push(pts[i]); }
+  const D = []; for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / 4)); for (let j = 0; j < n; j++) D.push([ax + (bx - ax) * j / n, az + (bz - az) * j / n]); } D.push(P[P.length - 1]);
+  for (let i = 0; i < D.length; i++) { const a = D[Math.max(0, i - 1)], b = D[Math.min(D.length - 1, i + 1)]; let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const y = groundH(D[i][0], D[i][1]) + .15;
+    v.push(D[i][0] - dz * W, y, D[i][1] + dx * W, D[i][0] + dz * W, y, D[i][1] - dx * W); if (i) { idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } k += 2; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx);
+  if (!GPS.mesh) { GPS.mesh = new THREE.Mesh(g, GPS_MAT); GPS.mesh.frustumCulled = false; GPS.mesh.renderOrder = 2; scene.add(GPS.mesh); } else { GPS.mesh.geometry.dispose(); GPS.mesh.geometry = g; }
+  GPS.mesh.visible = true; GPS.pts = D;
+}
+function gpsClear() { if (GPS.mesh) GPS.mesh.visible = false; GPS.pts = null; GPS.key = ''; }
+ANIM.push(dt => {
+  GPS_MAT.opacity = .45 + Math.sin(performance.now() / 300) * .12;
+  const t = M && M.count <= 0 && M.intro <= 0 ? missionTarget() : null;
+  if (!t || foot.on || plane.on || AWAY) { if (GPS.mesh && GPS.mesh.visible) gpsClear(); return; }
+  GPS.t -= dt; const key = Math.round(t.x) + ',' + Math.round(t.z);
+  if (GPS.t > 0 && key === GPS.key) return;
+  GPS.t = 2; GPS.key = key;
+  if (Math.hypot(t.x - player.x, t.z - player.z) < 40) { gpsClear(); GPS.key = key; return; }
+  try { const r = gpsRoute(player.x, player.z, t.x, t.z); if (r) gpsBuild(r); else if (GPS.mesh) GPS.mesh.visible = false; } catch (e) { console.warn(e); }
+});
+
+/* ================= EXPLORE: walk on rooftops and sky islands, secret treasure, stunt ramps ================= */
+function surfY(x, z, yRef) { // the highest thing you could be standing on here, no higher than you are
+  let y = walkY(x, z);
+  if (yRef > y + 1.2) {
+    for (const s of SKY) if (s.kind === 'island' && s.T <= yRef + .7 && s.T > y && Math.hypot(x - s.x, z - s.z) < s.r - .3) y = s.T;
+    for (const i of gridGet(bldGrid, x, z) || []) { const b = BLD[i]; if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && inPoly(b.pts, x, z)) { const tp = groundH(b.cx, b.cz) + 4.2 + Math.max(0, b.lv - 1) * 3.1; if (tp <= yRef + .7 && tp > y) y = tp; } }
+  }
+  return y;
+}
+const CHESTS = []; let chestFound = []; try { chestFound = JSON.parse(localStorage.getItem('bcn-chests') || '[]'); if (!Array.isArray(chestFound)) chestFound = []; } catch (e) { chestFound = []; }
+{
+  const wood = new THREE.MeshStandardMaterial({ color: C('#7a4a22'), roughness: .7 }), gold = new THREE.MeshStandardMaterial({ color: C('#ffcf4a'), metalness: .9, roughness: .25, emissive: C('#7a5200'), emissiveIntensity: .6 });
+  const glowM = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: .25, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+  const make = () => { const g = new THREE.Group(); const base = new THREE.Mesh(new THREE.BoxGeometry(1.2, .7, .8), wood); base.position.y = .35; g.add(base);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, 1.2, 12, 1, false, 0, Math.PI), wood); lid.rotation.z = Math.PI / 2; lid.position.y = .7; g.add(lid);
+    for (const x of [-.45, .45]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.08, .72, .84), gold); b.position.set(x, .36, 0); g.add(b); const b2 = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .08, 12, 1, false, 0, Math.PI), gold); b2.rotation.z = Math.PI / 2; b2.position.set(x, .7, 0); g.add(b2); }
+    const lock = new THREE.Mesh(new THREE.BoxGeometry(.18, .22, .06), gold); lock.position.set(0, .6, .42); g.add(lock);
+    const beamG = new THREE.Mesh(new THREE.CylinderGeometry(.6, .9, 6, 12, 1, true), glowM); beamG.position.y = 3; g.add(beamG); g.userData.beam = beamG;
+    g.traverse(o => { if (o.isMesh && o !== beamG) o.castShadow = true; }); return g; };
+  const spots = [];
+  const at = (p, dx = 0, dz = 0) => [p[0] + dx, p[1] + dz];
+  [[L.sagrada, 70, 40], [L.arc, -25, 30], [L.colom, 30, -25], [L.wvela, -60, 40], [MIS.espanya, 50, 60], [L.glories, 60, -50], [L.batllo, 40, 30], [L.pedrera, -35, -30], [L.plcat, -45, 35]].forEach(([p, a, b]) => spots.push(at(p, a, b)));
+  spots.push([PLAZA.x + 12, PLAZA.z - 10]); // Tibidabo summit
+  HAIRPINS.slice(0, 3).forEach((hp, k) => spots.push([hp.x + hp.dir * 20, hp.z + (k - 1) * 8]));
+  spots.push([CIRC.x, CIRC.z], [CIRC.x + 420, CIRC.z + 60]);
+  LAKES.slice(0, 2).forEach(Lk => spots.push([Lk.x + Lk.rx + 15, Lk.z]));
+  spots.push(pierWorld(0, PIER.hz - 3));
+  spots.push([AIRPORT.x + AIRPORT.len / 2 - 60, AIRPORT.z + AIRPORT.w]);
+  const placed = spots.map(([x, z]) => [x, walkY(x, z), z]);
+  // rooftops of the tallest buildings near the middle (land your car up there, or fly)
+  BLD.filter(b => b.lv >= 7 && Math.hypot(b.cx - L.plcat[0], b.cz - L.plcat[1]) < 1600 && inPoly(b.pts, b.cx, b.cz)).sort((a, b) => b.lv - a.lv).slice(0, 4).forEach(b => placed.push([b.cx, groundH(b.cx, b.cz) + 4.2 + (b.lv - 1) * 3.1, b.cz]));
+  SKY.filter(s => s.kind === 'island').slice(0, 9).filter((s, k) => k % 3 === 1).forEach(s => placed.push([s.x - s.r * .3, s.T, s.z + s.r * .35]));
+  placed.forEach(([x, y, z], id) => { const g = make(); g.position.set(x, y, z); g.rotation.y = id * 1.7; g.visible = !chestFound.includes(id); scene.add(g); CHESTS.push({ id, g, x, y, z }); });
+}
+const RAMPS = [];
+{ // big stunt ramps on long straight roads
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 256; const g = cv.getContext('2d'); g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, 64, 256); g.fillStyle = '#f9c80e'; for (let y = -64; y < 256; y += 64) { g.beginPath(); g.moveTo(0, y + 32); g.lineTo(32, y); g.lineTo(64, y + 32); g.lineTo(64, y + 56); g.lineTo(32, y + 24); g.lineTo(0, y + 56); g.fill(); }
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.wrapT = THREE.RepeatWrapping;
+  const topM = new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }), sideM = new THREE.MeshStandardMaterial({ color: C('#c8102e'), roughness: .5, metalness: .3 });
+  const cands = EDGES.map((e, i) => ({ e, i })).filter(({ e }) => e.cls <= 3 && e.len > 140 && e.cls < 7).sort((a, b) => b.e.len - a.e.len);
+  const pick = []; for (const c of cands) { const m = edgeAt(c.e, c.e.len / 2, {}); if (pick.every(p => Math.hypot(p.x - m.x, p.z - m.z) > 450)) pick.push({ x: m.x, z: m.z, dx: m.dx, dz: m.dz }); if (pick.length >= 16) break; }
+  const Lr = 14, Wr = 6, Hr = 3.4;
+  for (const [k, p] of pick.entries()) {
+    const sd = k % 2 ? 1 : -1, h = Math.atan2(p.dx * sd, p.dz * sd), cx = p.x - Math.sin(h) * Lr / 2, cz = p.z - Math.cos(h) * Lr / 2; // ramp runs from (cx,cz) forward along h
+    const shp = new THREE.Shape(); shp.moveTo(0, 0); shp.lineTo(Lr, 0); shp.lineTo(Lr, Hr); shp.lineTo(Lr - .6, Hr); shp.closePath();
+    const geo = new THREE.ExtrudeGeometry(shp, { depth: Wr, bevelEnabled: false }); geo.translate(0, 0, -Wr / 2); geo.rotateY(-Math.PI / 2);
+    const m = new THREE.Mesh(geo, [sideM, topM]); m.position.set(cx, groundH(cx, cz) - .02, cz); m.rotation.y = h; m.castShadow = m.receiveShadow = true; scene.add(m);
+    RAMPS.push({ x: cx, z: cz, h, L: Lr, W: Wr, H: Hr, y: groundH(cx, cz) });
+  }
+}
+function rampAt(x, z) {
+  for (const r of RAMPS) { if (Math.abs(x - r.x) > 20 || Math.abs(z - r.z) > 20) continue; const fx = Math.sin(r.h), fz = Math.cos(r.h), dx = x - r.x, dz = z - r.z, a = dx * fx + dz * fz, l = dx * fz - dz * fx; if (a > 0 && a < r.L && Math.abs(l) < r.W / 2) return { r, h: a / r.L * r.H, fx, fz }; }
+  return null;
+}
+let exploreTold = false;
+function exploreUpdate(dt) {
+  if (AWAY || foot.inside) return;
+  const P = foot.on ? { x: foot.x, y: foot.y || 0, z: foot.z, r: 1.8 } : plane.on ? null : { x: player.x, y: groundH(player.x, player.z) + (player.air || 0), z: player.z, r: 3.2 };
+  let near = 1e9; const t = performance.now() / 1000;
+  for (const C2 of CHESTS) {
+    if (!C2.g.visible) continue; const d = Math.hypot(C2.x - (P ? P.x : 1e9), C2.z - (P ? P.z : 1e9)); near = Math.min(near, d);
+    C2.g.userData.beam.material.opacity = .18 + Math.sin(t * 3 + C2.id) * .08;
+    if (P && d < P.r && Math.abs(P.y - C2.y) < 3) { C2.g.visible = false; chestFound.push(C2.id); try { localStorage.setItem('bcn-chests', JSON.stringify(chestFound)); } catch (e) { } earn(50, true); blBurst(C2.x, C2.y + 1, C2.z, ['#ffd34a', '#fff3b0', '#ffffff', '#ff8a1f'], 1.6); blSound('power'); show('🗝️ Secret treasure!', `${chestFound.length} of ${CHESTS.length} found`, 2.2); skyHudT = 4; }
+  }
+  if (near < 90 && !exploreTold) { exploreTold = true; show('', '✨ Something shiny is nearby... look for the golden glow!', 2.5); }
+  if (near < 70) skyHudT = Math.max(skyHudT, .3);
+}
+ANIM.push(dt => { try { exploreUpdate(dt); } catch (e) { console.warn(e); } });
+
+
+const CAST = { // who gives you each job
+  rush: ['🧔', 'Jordi', 'Nine junctions, one shot. Show the Eixample who is the fastest.'],
+  tour: ['📸', 'Laia', 'My tourists want every landmark... and they want it in record time!'],
+  taxi: ['🚕', 'Pep', 'My back is sore, so you drive my taxi today. Keep the passengers happy!'],
+  drift: ['🏖️', 'Núria', 'The beach is half sand, half madness. Throw it sideways!'],
+  speed: ['📷', 'Officer Puig', 'Nobody beats my speed camera on the Diagonal. Go on, try it.'],
+  chase: ['🕶️', 'Marco', 'They know your car. Lose them for one whole minute!'],
+  grand: ['🗺️', 'Laia', 'Old city lap: Plaça d\'Espanya, the port, and back. Go go go!'],
+  hill: ['👵', 'Àvia Rosa', 'I drove up to Tibidabo in 1962. Beat my time, kid.'],
+  circuit: ['🏁', 'Coach Toni', 'One flying lap. Brake late, go early, no mistakes.'],
+  rings: ['✈️', 'Captain Vela', 'Your car has wings now. Thread my rings over the Diagonal!'],
+  smash: ['💥', 'Big Max', 'I hung TNT crates over the race track. Smash every single one!'],
+  blitz: ['🎈', 'Pipo the Clown', 'My balloons escaped! Pop twelve before they float away!'],
+  stunt: ['🤸', 'Zara', 'The crowd wants air! Big jumps, long flights, clean landings.'],
+  heist: ['🕶️', 'Marco', 'The vault on Passeig de Gràcia is open. Grab the bags and get to the hideout at the port. The cops WILL come.'],
+  takedown: ['🕵️', 'Detective Sol', 'A thief just stole a car. Stop it before it escapes: ram it or paint it!'],
+};
+const NEWM = ['heist', 'takedown', 'rings', 'smash', 'blitz', 'stunt'];
 for (const m of MISSIONS) if (!m.time) m.time = routeTime(m.start, m.cps, m.type === 'taxi' ? 13 : 20);
 let best = {}; try { best = JSON.parse(localStorage.getItem('bcn-run-best') || '{}'); } catch (e) { best = {}; }
 const saveBest = () => { try { localStorage.setItem('bcn-run-best', JSON.stringify(best)); } catch (e) { } };
@@ -3257,16 +3401,23 @@ function startMission(idx) {
   closeAll();
   const def = MISSIONS[idx];
   endChase();
-  M = { idx, def, cp: 0, t: def.time, score: 0, combo: 0, fare: 30, count: 3, stopT: 0, done: false, passed: false, props: [] };
+  M = { idx, def, cp: 0, t: def.time, score: 0, combo: 0, fare: 30, count: 3, stopT: 0, done: false, passed: false, props: [], intro: 4.5, introA: Math.random() * 6, hits: 0, splats: 0 };
   player.air = 0; player.vy = 0;
   if (def.init) def.init(M);
   player.x = def.start.x; player.z = def.start.z; player.h = def.start.h; player.u = player.v = player.r = 0; player.gear = 1; player.steer = 0;
   lastSkid[0] = lastSkid[1] = null;
-  if (def.type === 'chase') { police.mission = true; startPursuit(2); }
   $('mission').hidden = false; $('mTitle').textContent = def.name;
   startMarkers.forEach(b => b.visible = false);
-  show('3', def.desc, 1.1);
+  const cs = CAST[def.id] || ['📱', 'Boss', def.desc];
+  $('cineFace').textContent = cs[0]; $('cineWho').textContent = cs[1]; $('cineLine').textContent = cs[2]; $('cineTitle').textContent = def.name; $('cineDesc').textContent = def.desc;
+  document.body.classList.add('cine'); audio.init(); audio.ding();
 }
+function endIntro() {
+  if (!M || M.intro <= 0) return; M.intro = 0; document.body.classList.remove('cine');
+  if (M.def.type === 'chase') { police.mission = true; startPursuit(2); }
+  show('3', M.def.desc, 1.1);
+}
+addEventListener('keydown', e => { if (M && M.intro > 0 && ['KeyE', 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); endIntro(); } }, true);
 function endChase() { // missions and free-roam pursuits never overlap
   police.mission = false;
   if (police.arrest) { for (const o of police.arrest.officers) scene.remove(o.p.root); police.arrest = null; }
@@ -3279,9 +3430,11 @@ function finishMission(ok, text) {
     const prev = best[def.id];
     const better = prev == null || (pts ? val > prev : val < prev);
     if (better) { best[def.id] = val; saveBest(); rec = ' New personal best.'; }
-    const pay = (def.type === 'chase' ? 400 : ['rings', 'smash', 'stunt'].includes(def.type) ? 300 : 150) + (better ? 100 : 0); earn(pay, true); rec += ` You earned €${pay}.`;
+    const pay = (def.type === 'heist' ? 600 : def.type === 'chase' || def.type === 'takedown' ? 400 : ['rings', 'smash', 'stunt'].includes(def.type) ? 300 : 150) + (better ? 100 : 0); earn(pay, true); rec += ` You earned €${pay}.`;
   }
   for (const o of M.props || []) scene.remove(o);
+  if (M.target) M.target.stun = 0;
+  document.body.classList.remove('cine'); gpsClear();
   M = null; endChase();
   cpBeam.visible = cpNext.visible = arrow.visible = false;
   startMarkers.forEach(b => b.visible = true);
@@ -3298,6 +3451,7 @@ function missionTarget() {
   const d = M.def;
   if (d.type === 'smash') { let bt = null, bd = 1e9; for (const o of M.crates) if (o.visible) { const dd = Math.hypot(o.position.x - player.x, o.position.z - player.z); if (dd < bd) { bd = dd; bt = { x: o.position.x, z: o.position.z, label: 'Smash the crates' }; } } return bt; }
   if (d.type === 'blitz' || d.type === 'stunt') return null;
+  if (d.type === 'takedown') return M.target ? { x: M.target.x, z: M.target.z, label: 'Stolen car' } : null;
   if (d.cps) return d.cps[M.cp];
   if (d.type === 'speed') return { x: d.radar.x, z: d.radar.z, label: 'Speed camera' };
   return null;
@@ -3305,6 +3459,7 @@ function missionTarget() {
 function updateMission(dt) {
   if (!M) return;
   const d = M.def;
+  if (M.intro > 0) { M.intro -= dt; if (M.intro <= 0) { M.intro = .001; endIntro(); } return; }
   if (M.count > 0) {
     const before = Math.ceil(M.count); M.count -= dt; const now = Math.ceil(M.count);
     if (now !== before) { if (now > 0) show(String(now), d.desc, .9); else { show('GO', '', .7); audio.ding(); } }
@@ -3316,7 +3471,8 @@ function updateMission(dt) {
   const fmt = t => { t = Math.max(0, t); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); };
   stats.push(['Time', fmt(M.t)]);
   const tgt = missionTarget();
-  if (d.type === 'race' || d.type === 'taxi') {
+  if (d.type === 'heist' && M.cp >= 1) { stats.push(['Busted', Math.round(police.pin / 3 * 100) + '%']); if (police.pin >= 3) return finishMission(false, 'Busted! The police boxed you in. Keep moving and use the narrow streets.'); }
+  if (d.type === 'race' || d.type === 'taxi' || d.type === 'heist') {
     const dist = Math.hypot(tgt.x - player.x, tgt.z - player.z);
     const r = d.type === 'taxi' ? 9 : 13;
     obj = tgt.label || `Checkpoint ${M.cp + 1} of ${d.cps.length}`;
@@ -3328,6 +3484,8 @@ function updateMission(dt) {
     if (hit && tgt.stop) { if (spd < 2) M.stopT += dt; else M.stopT = 0; hit = M.stopT > .6; }
     if (hit) {
       M.cp++; M.stopT = 0; audio.ding();
+      if (d.type === 'heist' && M.cp === 1) { police.mission = true; startPursuit(3); show('🚨 ALARM!', 'You got the bags! Now get to the hideout at the port!', 2.2); return; }
+      if (d.type === 'heist' && M.cp >= d.cps.length) return finishMission(true, `You made it to the hideout with the money and ${fmt(M.t)} to spare. Marco owes you!`);
       if (M.cp >= d.cps.length) return finishMission(true, d.type === 'taxi' ? `Both fares delivered with ${fmt(M.t)} to spare. Tips: €${M.fare}.` : `Finished in ${(d.time - M.t).toFixed(2)} s with the ${player.spec.name}.`);
       if (tgt.stop) show(d.type === 'taxi' && M.cp % 2 === 1 ? 'Passenger in' : 'Dropped off', '', 1.2);
     }
@@ -3343,6 +3501,15 @@ function updateMission(dt) {
     for (const o of left) o.rotation.y += dt * .4;
     const n = M.crates.filter(o => o.visible).length; obj = n ? 'Smash through the floating crates' : ''; stats.push(['Crates', `${10 - n}/10`]);
     if (!n) return finishMission(true, `All 10 crate stacks smashed in ${(d.time - M.t).toFixed(2)} s. Boom!`);
+  } else if (d.type === 'takedown') {
+    const T = M.target;
+    if (!T || !agents.includes(T)) { let bt = null, bd = 1e9; for (const a of agents) { if (a.police) continue; const dd = Math.hypot(a.x - player.x, a.z - player.z); if (dd > 25 && dd < 260 && dd < bd) { bd = dd; bt = a; } } M.target = bt;
+      if (bt && !M.mark) { M.mark = new THREE.Mesh(new THREE.ConeGeometry(.9, 2, 4), new THREE.MeshBasicMaterial({ color: 0xff2a2a, toneMapped: false })); M.mark.rotation.x = Math.PI; scene.add(M.mark); M.props.push(M.mark); } }
+    if (M.target) { const a = M.target, dd = Math.hypot(a.x - player.x, a.z - player.z); M.mark.position.set(a.x, groundH(a.x, a.z) + 4 + Math.sin(performance.now() / 200) * .3, a.z); M.mark.rotation.y += dt * 3;
+      obj = dd > 300 ? 'It is getting away! Catch up!' : 'Ram the stolen car or splat it with paint'; stats.push(['Rams', `${M.hits}/4`], ['Splats', `${M.splats}/12`], ['Gap', Math.round(dd) + ' m']);
+      if (dd > 520) return finishMission(false, 'The thief got away. Stay close and cut corners!');
+      if (M.hits >= 4 || M.splats >= 12) { a.stun = 1e9; return finishMission(true, `Stolen car stopped with ${fmt(M.t)} left. Detective Sol is impressed!`); } }
+    else obj = 'Looking for the stolen car...';
   } else if (d.type === 'blitz') {
     const n = BLAST.pops - M.pop0; obj = 'Pop balloons with the Splat Blaster (click or Z)'; stats.push(['Popped', `${n}/${d.target}`]);
     if (n >= d.target) return finishMission(true, `${n} balloons popped with ${fmt(M.t)} to spare!`);
@@ -3707,13 +3874,13 @@ function toggleFoot() {
   if (plane.on) return exitPlane();
   if (!foot.on) {
     if (M) return show('', 'Finish or quit the mission first (Q).', 2.2);
-    if ((player.air || 0) > 2.5) return show('', 'Land on the ground first: it\'s a long way down!', 2);
     if (police.state === 'hunt' || police.arrest) return show('', "You can't get out while the police are chasing you!", 2.4);
     if (Math.hypot(player.u, player.v) > 3) return show('', 'Stop the car first.', 1.6);
     if (!foot.p) buildWalker();
     const lx = Math.cos(player.h), lz = -Math.sin(player.h), side = MODELS[player.spec.model].W / 2 + .6;
     for (const sd of [1, -1]) { foot.x = player.x + lx * side * sd; foot.z = player.z + lz * side * sd; if (!penOct(foot.x, foot.z, .4)) break; }
-    foot.h = player.h; foot.v = 0; foot.jv = 0; foot.y = walkY(foot.x, foot.z); foot.on = true;
+    foot.h = player.h; foot.v = 0; foot.jv = 0; foot.y = surfY(foot.x, foot.z, groundH(player.x, player.z) + (player.air || 0) + .3); foot.on = true;
+    if ((player.air || 0) > 2.5) { player.vy = 0; if (!toggleFoot.told) { toggleFoot.told = true; show('Exploring up high!', 'Walk around, but careful near the edge!', 2.2); } }
     player.u = player.v = player.r = 0; player.throttle = 0; player.steer = 0;
     scene.add(foot.p.root); $('footT').textContent = 'Get in';
     cam.h = foot.h;
@@ -6307,7 +6474,7 @@ function updateFoot(dt) {
     f.x += Math.sin(f.h) * f.v * dt; f.z += Math.cos(f.h) * f.v * dt;
     if (f.inside) roomCollide(f);
     else {
-      if (!JNG.here(f.x, f.z)) for (let it = 0; it < 2; it++) { const pen = penOct(f.x, f.z, .32, true); if (pen) { f.x += pen.nx * pen.p; f.z += pen.nz * pen.p; } } // (the Amazon is far outside Barcelona's walls)
+      if (!JNG.here(f.x, f.z) && f.y < walkY(f.x, f.z) + 2.5) for (let it = 0; it < 2; it++) { const pen = penOct(f.x, f.z, .32, true); if (pen) { f.x += pen.nx * pen.p; f.z += pen.nz * pen.p; } } // (the Amazon is far outside Barcelona's walls)
       { // your parked car is solid
         const m = MODELS[player.spec.model], cfx = Math.sin(player.h), cfz = Math.cos(player.h);
         const dx = f.x - player.x, dz = f.z - player.z, al = dx * cfx + dz * cfz, lt = dx * cfz - dz * cfx;
@@ -6322,7 +6489,7 @@ function updateFoot(dt) {
       }
       shopCollide(f); // the tackle shop's walls, counter and shelves
     }
-    const gy = f.inside ? room.heightAt(f.x, f.z) : walkY(f.x, f.z);
+    const gy = f.inside ? room.heightAt(f.x, f.z) : surfY(f.x, f.z, f.y);
     if (!IS_TOUCH && input.hand && f.y <= gy + .02) f.jv = 4.3;
     f.jv -= 9.81 * dt; f.y += f.jv * dt; if (f.y < gy) { f.y = f.inside ? lerp(f.y, gy, .5) : gy; f.jv = 0; }
     f.ph += Math.abs(f.v) * dt * (Math.abs(f.v) > 4 ? 2.2 : 3);
@@ -6331,7 +6498,7 @@ function updateFoot(dt) {
     if (f.inside) {
       if (f.z > room.D / 2 + .1) exitDoor();
       else if (press && nearCounter()) { show(room.info.label, `You bought ${room.info.buy}.`, 2.8); audio.ding(); }
-    } else if (seaDist(f.x, f.z) > .7 && !onPier(f.x, f.z) && !onMarina(f.x, f.z)) { startSwim(); f.y = -.35; }
+    } else if (seaDist(f.x, f.z) > .7 && !onPier(f.x, f.z) && !onMarina(f.x, f.z) && f.y < .8) { startSwim(); f.y = -.35; }
     else if (press) {
       const dp = divePlatform(f.x, f.z);
       if (nearDesk(f.x, f.z)) openAirport();
@@ -7074,9 +7241,10 @@ function renderGarage() {
     </button>`).join('');
 }
 function renderMissions() {
-  $('missionGrid').innerHTML = MISSIONS.map((m, k) => {
-    const b = best[m.id];
-    return `<div class="card"><h3>${m.name}</h3><div class="tag">${m.desc}</div>
+  const order = MISSIONS.map((m, k) => k).sort((a, b) => (NEWM.includes(MISSIONS[b].id) - NEWM.includes(MISSIONS[a].id)));
+  $('missionGrid').innerHTML = order.map(k => {
+    const m = MISSIONS[k], b = best[m.id], cs = CAST[m.id], far = Math.round(Math.hypot(m.start.x - player.x, m.start.z - player.z) / 100) / 10;
+    return `<div class="card">${NEWM.includes(m.id) ? '<span class="newB">NEW</span>' : ''}<h3>${m.name}</h3>${cs ? `<div class="who">${cs[0]} <b>${cs[1]}</b>: “${cs[2]}”</div>` : ''}<div class="tag">${m.desc}</div><div class="tag">📍 ${far} km away · you get taken there</div>
       ${b != null ? `<div class="best">Best: ${m.type === 'drift' || m.type === 'stunt' ? b + ' pts' : b + ' s'}</div>` : ''}
       <button class="go" data-mission="${k}">Start mission</button></div>`;
   }).join('');
@@ -7098,6 +7266,7 @@ $('bSound').onclick = () => audio.toggle();
 $('bStart').disabled = false; $('bStart').textContent = 'Start driving';
 $('bStart').onclick = () => { $('start').hidden = true; paused = false; audio.init(); show('Bon viatge', 'Yellow beams are missions. Drive into one and press E.', 3.5); };
 $('rRetry').onclick = () => startMission(lastResult);
+$('cineGo').onclick = () => endIntro();
 $('rFree').onclick = closeAll;
 $('rList').onclick = () => openPanel('missions');
 let nearMission = -1;
@@ -7248,6 +7417,8 @@ function drawMap() {
   if (heli.g.visible) dot(heli.x, heli.z, '#f4f4f4', 6);
   if (foot.on) dot(player.x, player.z, '#c8102e', 7);
   if (!foot.boat && fishLog.boat >= 0) dot(boat.x, boat.z, '#4fd1ff', 6);
+  if (GPS.pts && GPS.mesh && GPS.mesh.visible) { g.strokeStyle = '#3be1ff'; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath(); GPS.pts.forEach((p, i) => { const [a, b] = toS(p[0], p[1], false); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke(); }
+  for (const R of RAMPS) if (Math.abs(R.x - me.x) + Math.abs(R.z - me.z) < 600) dot(R.x, R.z, '#c8102e', 4);
   const t = missionTarget(); if (t) dot(t.x, t.z, '#4fd1ff', 11);
   g.save(); g.translate(S / 2, S / 2); g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 3;
   g.beginPath(); g.moveTo(0, -16); g.lineTo(11, 12); g.lineTo(0, 6); g.lineTo(-11, 12); g.closePath(); g.fill(); g.stroke(); g.restore();
@@ -8865,6 +9036,9 @@ function carAir(c, vis, dt) {
   if (live && !c.air && input.run && !c.runHeld && spd > 20) { c.vy = 4.5 + spd * .17; c.air = .02; audio.whoosh(); if (!toldJump) { toldJump = true; show('Jump!', IS_TOUCH ? 'Keep holding JUMP and stay fast to fly!' : 'Keep holding Shift and stay fast to fly! Steer with A/D, slow down to come back down.', 2.6); } }
   else if (live && !c.air && input.run && !c.runHeld && spd > 3 && !c.toldSlow) { c.toldSlow = true; show('', 'Go faster (over 75 km/h) and press Shift to jump!', 1.8); }
   c.runHeld = input.run;
+  { const rp = !foot.on && !plane.on ? rampAt(c.x, c.z) : null; // stunt ramps
+    if (rp && (c.air || 0) <= rp.h + .15) { const along = Math.sin(c.h) * rp.fx + Math.cos(c.h) * rp.fz, up = c.u * along; if (up > 0) { c.air = rp.h + .001; c.vy = Math.max(c.vy || 0, up * rp.r.H / rp.r.L); c.onRamp = true; } }
+    else if (c.onRamp && !rp) { c.onRamp = false; if ((c.vy || 0) > 4) { audio.whoosh(); if (!c.toldRamp) { c.toldRamp = true; show('🚀 Ramp jump!', 'Hold Shift in the air to fly!', 1.6); } } } }
   const fly = (c.air || 0) > 0 && input.run && spd > 28; // above ~100 km/h, holding Shift keeps you in the air
   if ((c.air || 0) > 0) {
     if (fly) { const lift = clamp((spd - 34) * .14, -2.5, 7) - Math.max(0, c.air - 120) * .1; c.vy += (lift - c.vy) * dt * 1.4; c.u *= 1 - dt * .015; } // gliding: faster climbs, slower sinks
@@ -9141,7 +9315,7 @@ function blHitBall(b, x, y, z) { // what did this paintball run into?
   for (const a of agents) {
     if (Math.abs(a.x - x) > 2.4 || Math.abs(a.z - z) > 2.4) continue; const gy = groundH(a.x, a.z);
     const fx = Math.sin(a.h), fz = Math.cos(a.h), al = (x - a.x) * fx + (z - a.z) * fz, lt = (x - a.x) * fz - (z - a.z) * fx;
-    if (Math.abs(al) < 2.3 && Math.abs(lt) < 1 && y > gy && y < gy + 1.5) { if (!b.from) BLAST.hits++; return 'car'; }
+    if (Math.abs(al) < 2.3 && Math.abs(lt) < 1 && y > gy && y < gy + 1.5) { if (!b.from) BLAST.hits++; if (!b.from && M && M.target === a) M.splats++; return 'car'; }
   }
   return null;
 }
@@ -9355,6 +9529,7 @@ function loop() {
           c.x += nx * p * .7; c.z += nz * p * .7; a.x -= nx * p * .3; a.z -= nz * p * .3;
           traffic = Math.max(traffic, impulse(c, nx, nz, k, .15, c.spec.mass));
           a.stun = a.police ? .6 : 3;
+          if (M && M.target === a && M.count <= 0 && performance.now() - (M.ramT || 0) > 700) { M.ramT = performance.now(); M.hits++; show('💥 RAM!', `${M.hits} of 4`, .8); }
         }
       }
     }
@@ -9520,6 +9695,7 @@ function loop() {
     camera.position.set(c.x + Math.sin(orbitA) * 7, gy + 2.2, c.z + Math.cos(orbitA) * 7);
     camera.lookAt(c.x, gy + .75, c.z); camera.fov = 50; camera.updateProjectionMatrix();
   }
+  if (M && M.intro > 0) { const a = performance.now() / 1000 * .4 + M.introA, r = 8 + M.intro * .6; camera.position.set(c.x + Math.sin(a) * r, gy + 1.6 + M.intro * .35, c.z + Math.cos(a) * r); camera.lookAt(c.x, gy + .9, c.z); camera.fov = 42; camera.updateProjectionMatrix(); }
   if (plane.on) planeCam(dt);
   sky.position.copy(camera.position);
   { const SX = plane.on ? plane.x : c.x, SZ = plane.on ? plane.z : c.z, SY = plane.on ? groundH(SX, SZ) : gy;
@@ -9576,7 +9752,7 @@ function loop() {
   gfxRender(foot.inside ? inScene : scene);
 }
 updateTiles();
-Object.assign(window, { G: { SEA, SKY, SKYG, SKYSTARS, skyHit, BLD, BLAST, GFX, setGfx, blSpawn, blUpdate, MISSIONS, startMission, missionM: () => M, carSkyHit, worldHit, groundH, updateMission, peds, agents, CARS, buildCar, setCar, audio, stopFishing, startDeckWalk, boatPlan, setBoatModel, deckAction, ANIM, ZER, restKey, RESTS, toggleFpv, KIOSK, SHOP, makePlane, buildRodModel, makeBaitModel, GEAR, makeBoat, planeStart, flyMode, DUB, PAR, ADR, MAL, GIZ, REGIONS, goDublin, stepCar, collideCar, get renderer() { return renderer; }, JNG, jungleTakeoff, goAmazon, amazonHome, beachNear, startBeachFishing, toggleBottom, rasAt, seaDist, LAKES, lakeNear, startLakeFishing, onJetty, lakeE, toggleFishCam, get fishCam() { return fishCam; }, updateFoot, marWorld, onMarina, MARINA_DOCK, CLUB, openHangar, paintPlane, planeSpec, GADGETS, seaDist, groundH, KEYS, peds, get trip() { return trip; }, sellTickets, finishTrip, earn, driveEarn, updatePolice, police, plane, openAirport, flyTo, boardPlane, exitPlane, updatePlane, get AWAY() { return AWAY; }, WORLDS, PLANES, TERM, DESK, STAND, itemPic, camera, updateBoat, get input() { return input; }, boat, DOCK, KIOSK, enterBoat, leaveBoat, openShop, setBait, GEAR, BOATS, startBoatFishing, sellCatch, releaseCatch, makeCatchMesh, freed, startSwim, updateSwim, seabedY, spotted, DIVE, UW, divePlatform, DOORS, nearDoor, enterDoor, exitDoor, get room() { return room; }, stepCar, collideCar, insideBuilding, agentsCount: () => agents.length, player, foot, police, heli, agents, peds, MISSIONS, EDGES, BLD, LM, MIS, groundH, seaDist, streetName, nearEdge, onStreet, penOct, toggleFoot, startFishing, railNear, setPolice, startMission, updateFoot, updateCop, updatePolice, updateHeli, updatePeds, input, cam, renderer, camera, scene, TILES, PIERW, pierWorld, PIER, RAILS, fishLog, FISH_TYPES, setCar, show, get paused() { return paused; }, set paused(v) { paused = v; }, get M() { return M; }, set msgT(v) { msgT = v; } } });
+Object.assign(window, { G: { carAir, CHESTS, RAMPS, rampAt, surfY, gpsRoute, GPS, endIntro, SEA, SKY, SKYG, SKYSTARS, skyHit, BLD, BLAST, GFX, setGfx, blSpawn, blUpdate, MISSIONS, startMission, missionM: () => M, carSkyHit, worldHit, groundH, updateMission, peds, agents, CARS, buildCar, setCar, audio, stopFishing, startDeckWalk, boatPlan, setBoatModel, deckAction, ANIM, ZER, restKey, RESTS, toggleFpv, KIOSK, SHOP, makePlane, buildRodModel, makeBaitModel, GEAR, makeBoat, planeStart, flyMode, DUB, PAR, ADR, MAL, GIZ, REGIONS, goDublin, stepCar, collideCar, get renderer() { return renderer; }, JNG, jungleTakeoff, goAmazon, amazonHome, beachNear, startBeachFishing, toggleBottom, rasAt, seaDist, LAKES, lakeNear, startLakeFishing, onJetty, lakeE, toggleFishCam, get fishCam() { return fishCam; }, updateFoot, marWorld, onMarina, MARINA_DOCK, CLUB, openHangar, paintPlane, planeSpec, GADGETS, seaDist, groundH, KEYS, peds, get trip() { return trip; }, sellTickets, finishTrip, earn, driveEarn, updatePolice, police, plane, openAirport, flyTo, boardPlane, exitPlane, updatePlane, get AWAY() { return AWAY; }, WORLDS, PLANES, TERM, DESK, STAND, itemPic, camera, updateBoat, get input() { return input; }, boat, DOCK, KIOSK, enterBoat, leaveBoat, openShop, setBait, GEAR, BOATS, startBoatFishing, sellCatch, releaseCatch, makeCatchMesh, freed, startSwim, updateSwim, seabedY, spotted, DIVE, UW, divePlatform, DOORS, nearDoor, enterDoor, exitDoor, get room() { return room; }, stepCar, collideCar, insideBuilding, agentsCount: () => agents.length, player, foot, police, heli, agents, peds, MISSIONS, EDGES, BLD, LM, MIS, groundH, seaDist, streetName, nearEdge, onStreet, penOct, toggleFoot, startFishing, railNear, setPolice, startMission, updateFoot, updateCop, updatePolice, updateHeli, updatePeds, input, cam, renderer, camera, scene, TILES, PIERW, pierWorld, PIER, RAILS, fishLog, FISH_TYPES, setCar, show, get paused() { return paused; }, set paused(v) { paused = v; }, get M() { return M; }, set msgT(v) { msgT = v; } } });
 loop();
 </script>
 </body>
