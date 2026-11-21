@@ -140,6 +140,8 @@ button:focus-visible{outline:2px solid var(--taxi);outline-offset:2px}
 
 /* police */
 #wanted{border-left:4px solid var(--bad)}
+#blast{border-left:4px solid #ff3b6b}#blT{font-weight:800}#blS{font-size:12px;opacity:.85}.blBar{display:block;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:4px;overflow:hidden}.blBar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3b6b,#ffcf1f,#3be1ff,#7dff4f)}
+#splatScr{position:fixed;inset:0;pointer-events:none;z-index:5}#splatScr i{position:absolute;border-radius:46% 54% 40% 60%/55% 45% 58% 42%;opacity:.85;box-shadow:0 0 0 14px currentColor;filter:blur(1px)}#splatScr.fade{animation:splatF 2.6s ease-in forwards}@keyframes splatF{0%,50%{opacity:1}100%{opacity:0}}
 #wTitle{font-family:var(--display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.06em;color:#ff6b61}
 #wanted.flash #wTitle{color:#6f8dff}
 .meters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
@@ -260,6 +262,7 @@ body.touch #tl{top:calc(env(safe-area-inset-top,0px) + 60px)}
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="splatScr" hidden></div>
 
 <div class="hud" id="tl">
   <div class="chip"><div id="carName">Rossa V12</div><div id="carTag">Mid-engine supercar</div></div>
@@ -268,6 +271,8 @@ body.touch #tl{top:calc(env(safe-area-inset-top,0px) + 60px)}
     <div class="meters"><div><small>Arrest</small><i><b id="wPin"></b></i></div><div><small>Escape</small><i><b id="wEsc"></b></i></div></div>
     <div id="wNote"></div>
   </div>
+  <div class="chip" id="blast" hidden><div id="blT">🎨 Splat Blaster</div><div id="blS"></div><i class="blBar"><b id="blP"></b></i></div>
+  <div class="chip" id="sky" hidden><div style="font-weight:800">☁️ Sky Park</div><div id="skyS" style="font-size:12px;opacity:.85"></div></div>
   <div class="chip" id="scuba" hidden>
     <div id="sTitle">Scuba diving</div>
     <div class="meters" style="grid-template-columns:repeat(3,1fr)"><div><small>Depth</small><span id="sDepth">0 m</span></div><div><small>Air</small><span id="sAir">100%</span></div><div><small>Spotted</small><span id="sSpot">0</span></div></div>
@@ -320,6 +325,7 @@ body.touch #tl{top:calc(env(safe-area-inset-top,0px) + 60px)}
   <button class="btn" id="bReset"><kbd>R</kbd>Reset</button>
   <button class="btn" id="bSound"><kbd>N</kbd><span id="sndT">Sound on</span></button>
   <button class="btn" id="bFriends"><kbd>Y</kbd><span id="frT">Play together</span></button>
+  <button class="btn" id="bGfx"><kbd>U</kbd><span id="gfxT">Graphics: High</span></button>
 </div>
 <div class="hud" id="mp" hidden>
   <div class="mpHead"><b>👫 Play together</b><button class="mpX" id="mpClose">✕</button></div>
@@ -346,7 +352,7 @@ body.touch #tl{top:calc(env(safe-area-inset-top,0px) + 60px)}
 
 <div id="touch" hidden>
   <div class="grp"><button class="tb" data-k="left">◀</button><button class="tb" data-k="right">▶</button><div class="col" id="tPitch" hidden><button class="tb" data-k="pu">▲</button><button class="tb" data-k="pd">▼</button></div></div>
-  <div class="grp"><div class="col"><button class="tb" data-k="run">JUMP</button><button class="tb" data-k="hand">DRIFT</button><button class="tb" data-k="brake">BRAKE</button></div><button class="tb" data-k="gas" style="width:88px;height:120px;border-radius:14px">GAS</button></div>
+  <div class="grp"><div class="col"><button class="tb" data-k="shoot" style="background:rgba(255,59,107,.6)">SPLAT</button><button class="tb" data-k="run">JUMP</button><button class="tb" data-k="hand">DRIFT</button><button class="tb" data-k="brake">BRAKE</button></div><button class="tb" data-k="gas" style="width:88px;height:120px;border-radius:14px">GAS</button></div>
 </div>
 
 <div class="ov" id="start">
@@ -360,6 +366,9 @@ body.touch #tl{top:calc(env(safe-area-inset-top,0px) + 60px)}
       <kbd>A D / ← →</kbd><span>Steer</span>
       <kbd>Space</kbd><span>Handbrake (drift)</span>
       <kbd>Shift</kbd><span>Going fast? Jump! Hold it in the air to fly</span>
+      <kbd>Click · Z</kbd><span>Splat Blaster: click where to shoot paint (hold for more), Z shoots straight ahead. Pop balloons; gold ★ ones give power-ups</span>
+      <kbd>☁️</kbd><span>Sky Park: floating islands, glowing gates, tunnels and gold stars high over the city. Fly through without crashing, land on the islands to explore</span>
+      <kbd>U</kbd><span>Graphics: Low (Chromebooks) · High · Insane</span>
       <kbd>E</kbd><span>Start a mission at a yellow marker</span>
       <kbd>G · M · C</kbd><span>Garage · Missions · Camera</span>
       <kbd>P</kbd><span>Paint shop: design your own car</span>
@@ -1940,7 +1949,7 @@ function setCar(idx) {
   audio.retune();
 }
 
-const input = { up: 0, down: 0, left: 0, right: 0, hand: 0, run: 0, act: 0 };
+const input = { up: 0, down: 0, left: 0, right: 0, hand: 0, run: 0, act: 0, shoot: 0 };
 const keys = {};
 function surfaceMu(x, z) {
   if (onPier(x, z)) return .9;
@@ -2510,7 +2519,8 @@ function updatePeds(dt, full) {
     }
     // is a car coming at me?
     const rx = q.x - player.x, rz = q.z - player.z, d = Math.hypot(rx, rz);
-    const threat = !foot.on && d < 11 && pspd > 3 && (rx * pvx + rz * pvz) > -2;
+    const scared = (q.scared = Math.max(0, (q.scared || 0) - dt)) > 0; // just got splatted: run for it!
+    const threat = (!foot.on && d < 11 && pspd > 3 && (rx * pvx + rz * pvz) > -2) || scared;
     q.dodge = threat ? Math.min(1, q.dodge + dt * 5) : Math.max(0, q.dodge - dt * .6);
     q.stop = (q.stop || 0) - dt; if (!threat && q.stop <= 0 && q.stop > -1e3 && Math.random() < dt * .025) q.stop = rnd(2, 7); // now and then someone stops to look around
     const idle = q.stop > 0 && !threat;
@@ -2529,7 +2539,7 @@ function updatePeds(dt, full) {
       [x, z] = pierWorld(q.xl, q.p); tx = PIERW.dx * q.dir; tz = PIERW.dz * q.dir; y = PIER.h;
     }
     // jump sideways out of the car's path
-    if (threat) { const cr = pvx * rz - pvz * rx, sd = cr > 0 ? 1 : -1, l = pspd || 1; q.dx = -pvz / l * sd; q.dz = pvx / l * sd; }
+    if (threat && !scared) { const cr = pvx * rz - pvz * rx, sd = cr > 0 ? 1 : -1, l = pspd || 1; q.dx = -pvz / l * sd; q.dz = pvx / l * sd; }
     const off = smooth01(q.dodge) * 2.8;
     q.x = x + q.dx * off; q.z = z + q.dz * off; q.h = Math.atan2(tx, tz);
     const hop = q.dodge > .05 && q.dodge < .95 && threat ? Math.sin(q.dodge * Math.PI) * .25 : 0;
@@ -2657,7 +2667,7 @@ function updatePeds(dt, full) {
     const GS = 320, geo = new THREE.PlaneGeometry(GS, GS, 150, 150).rotateX(-Math.PI / 2), gm = sm.clone(); gm.normalMap = nt; gm.normalScale = sm.normalScale.clone(); gm.polygonOffsetFactor = 1; gm.polygonOffsetUnits = 4; patchWater(gm, true); // drawn over the flat sea, under the land
     const grid = new THREE.Mesh(geo, gm); grid.position.y = -.05; grid.frustumCulled = false; grid.receiveShadow = true; scene.add(grid); SEA.swell = grid;
     WU.uGrid.value.z = GS / 2;
-    ANIM.push(() => { const cp = camera.position, on = SEA.mesh.visible && cp.y < 260 && !AWAY && seaDist(cp.x, cp.z) + 200 > 0 && inBox(cp.x, cp.z, 500);
+    ANIM.push(() => { const cp = camera.position, on = SEA.mesh.visible && cp.y < 260 && !AWAY && inBox(cp.x, cp.z, 500) && [[0, 0], [150, 0], [-150, 0], [0, 150], [0, -150], [110, 110], [-110, 110], [110, -110], [-110, -110]].some(([ox, oz]) => seaDist(cp.x + ox, cp.z + oz) > 0); // only near the sea
       grid.visible = on; if (!on) return; grid.position.x = Math.round(cp.x / 4) * 4; grid.position.z = Math.round(cp.z / 4) * 4; WU.uGrid.value.x = grid.position.x; WU.uGrid.value.y = grid.position.z; gm.normalScale.copy(sm.normalScale); });
   }
   { // sea life: dolphins leaping out at sea, and gulls wheeling over the beach and the pier
@@ -3069,6 +3079,34 @@ const cp = (p, label) => ({ x: p[0], z: p[1], label });
 const routeTime = (start, cps, pace = 20) => { let d = 0, a = start; for (const c of cps) { d += Math.hypot(c.x - a.x, c.z - a.z); a = c; } return Math.round(d * 1.35 / pace + 30); };
 const L = MIS.landmarks;
 const RUSH_NAMES = ['Passeig de Gràcia / Gran Via', 'Passeig de Gràcia / Aragó', 'Balmes / Aragó', 'Balmes / Mallorca', 'Aribau / Mallorca', 'Aribau / Consell de Cent', 'Muntaner / Consell de Cent', 'Muntaner / Gran Via', 'Balmes / Gran Via'];
+function pathPts(pts, n) { // n points spread evenly along a polyline of [x, z]
+  const seg = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); tot += l; }
+  const out = []; for (let k = 0; k < n; k++) { let d = (k + .5) / n * tot, i = 0; while (i < seg.length - 1 && d > seg[i]) d -= seg[i++]; const t = Math.min(1, d / (seg[i] || 1)), a = pts[i], b = pts[i + 1]; out.push({ x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, h: Math.atan2(b[0] - a[0], b[1] - a[1]) }); }
+  return out;
+}
+const LAP = () => [[CIRC.x - 230, CIRC.z + 200], [CIRC.x + 300, CIRC.z + 200], [CIRC.x + 600, CIRC.z], [CIRC.x, CIRC.z - 200], [CIRC.x - 600, CIRC.z], [CIRC.x - 230, CIRC.z + 200]];
+const carTopY = () => groundH(player.x, player.z) + (player.air || 0) + .7;
+let crateTex = null;
+function makeCrate() {
+  if (!crateTex) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.fillStyle = '#b07a3e'; g.fillRect(0, 0, 128, 128);
+    for (let y = 0; y < 128; y += 32) { g.fillStyle = y % 64 ? '#a46f36' : '#ba8546'; g.fillRect(0, y + 2, 128, 28); for (let k = 0; k < 30; k++) { g.fillStyle = 'rgba(80,45,15,.25)'; g.fillRect(Math.random() * 128, y + 4 + Math.random() * 24, rnd(10, 40), 1); } }
+    g.strokeStyle = '#6a4220'; g.lineWidth = 10; g.strokeRect(5, 5, 118, 118); g.beginPath(); g.moveTo(8, 8); g.lineTo(120, 120); g.stroke();
+    g.fillStyle = '#d33'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText('TNT', 64, 74);
+    crateTex = new THREE.CanvasTexture(cv); crateTex.encoding = THREE.sRGBEncoding; crateTex.anisotropy = 4; }
+  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ map: crateTex, roughness: .8 });
+  for (const [x, y, z] of [[-1.1, 0, 0], [1.1, 0, 0], [0, 2.2, 0], [0, 0, 1.1], [0, 0, -1.1]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.1, 2.1), m); b.position.set(x, y, z); b.rotation.y = Math.random() * .3; b.castShadow = true; g.add(b); }
+  return g;
+}
+const DEBRIS = [];
+function crateBoom(o) {
+  const p = o.position; audio.crash(6); cam.shake = .8;
+  for (let k = 0; k < 3; k++) blBurst(p.x + rnd(-1, 1), p.y + rnd(0, 2), p.z + rnd(-1, 1), ['#ffb347', '#ff6a00', '#ffe08a', '#b07a3e', '#6a4220'], 2 + k * .5);
+  const m = o.children[0].material;
+  for (let k = 0; k < 14; k++) { let d = DEBRIS.find(q => q.life <= 0); if (!d) { d = { m: new THREE.Mesh(new THREE.BoxGeometry(1, .2, .5), m), life: 0 }; d.m.castShadow = true; scene.add(d.m); DEBRIS.push(d); }
+    d.m.visible = true; d.m.position.set(p.x + rnd(-1, 1), p.y + rnd(0, 2), p.z + rnd(-1, 1)); d.v = [rnd(-12, 12) + player.u * Math.sin(player.h) * .5, rnd(4, 14), rnd(-12, 12) + player.u * Math.cos(player.h) * .5]; d.w = [rnd(-8, 8), rnd(-8, 8)]; d.life = 3; }
+}
+ANIM.push(dt => { for (const d of DEBRIS) { if (d.life <= 0) continue; d.life -= dt; d.v[1] -= 9.81 * dt; const p = d.m.position; p.x += d.v[0] * dt; p.y += d.v[1] * dt; p.z += d.v[2] * dt; d.m.rotation.x += d.w[0] * dt; d.m.rotation.z += d.w[1] * dt; const gy = groundH(p.x, p.z) + .1; if (p.y < gy) { p.y = gy; d.v[1] *= -.3; d.v[0] *= .6; d.v[2] *= .6; d.w[0] *= .5; d.w[1] *= .5; } if (d.life <= 0) d.m.visible = false; } });
+const ringMat = (col, op) => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, toneMapped: false, fog: false });
 const MISSIONS = [
   { id: 'rush', name: 'Eixample Rush', type: 'race', desc: 'Nine real junctions of the Eixample grid, from Passeig de Gràcia to Muntaner. The cut-off corners let you carry speed.', start: onStreet(MIS.rush_start, MIS.rush[0]),
     cps: MIS.rush.map((p, k) => cp(p, RUSH_NAMES[k])) },
@@ -3085,7 +3123,108 @@ const MISSIONS = [
     cps: [...HAIRPINS.map(hp => ({ x: hp.x + hp.dir * 55, z: hp.z })), { x: PLAZA.x, z: PLAZA.z + 20, label: 'Tibidabo summit' }] },
   { id: 'circuit', name: 'Circuit Lap', type: 'race', desc: 'One flying lap of the race circuit out in the Vallès. Take the C-33 north-east from the city.', start: { x: CIRC.x - 230, z: CIRC.z + 200, h: Math.PI / 2 }, time: 85,
     cps: [{ x: CIRC.x + 300, z: CIRC.z + 200 }, { x: CIRC.x + 600, z: CIRC.z }, { x: CIRC.x, z: CIRC.z - 200 }, { x: CIRC.x - 600, z: CIRC.z }, { x: CIRC.x - 200, z: CIRC.z + 200, label: 'Finish line' }] },
+  { id: 'rings', name: '✈️ Sky Rings', type: 'rings', desc: 'Fly your car through 8 glowing rings high above Avinguda Diagonal. Get over 100 km/h, press Shift to jump and keep holding it to fly. Pick a fast car!', start: onStreet(MIS.diag[0], MIS.diag[1]), time: 95,
+    init(M) { const pts = pathPts(MIS.diag.slice(1), 8), H = [6, 12, 18, 24, 20, 14, 22, 30]; M.def.cps = pts.map((p, k) => ({ x: p.x, z: p.z, y: groundH(p.x, p.z) + H[k], h: p.h, label: `Ring ${k + 1} of 8 (${H[k]} m up)` }));
+      M.rings = M.def.cps.map(cpp => { const r = new THREE.Mesh(new THREE.TorusGeometry(6, .45, 12, 48), ringMat(0xffcf1f, .55)); r.position.set(cpp.x, cpp.y, cpp.z); r.rotation.y = cpp.h; scene.add(r); M.props.push(r); return r; }); } },
+  { id: 'smash', name: '💥 Crate Smash', type: 'smash', desc: 'Ten stacks of crates float over the race circuit. Smash through every one with your car: drive through the low ones, jump and fly into the high ones!', start: { x: CIRC.x - 230, z: CIRC.z + 200, h: Math.PI / 2 }, time: 150,
+    init(M) { const H = [1.2, 3, 7, 1.2, 10, 14, 5, 18, 9, 22]; M.crates = pathPts(LAP(), 10).map((p, k) => { const o = makeCrate(); o.position.set(p.x, groundH(p.x, p.z) + H[k], p.z); scene.add(o); M.props.push(o); return o; }); } },
+  { id: 'blitz', name: '🎈 Balloon Blitz', type: 'blitz', desc: 'Balloons all over Plaça de Catalunya! Pop 12 with the Splat Blaster: click where to shoot, or press Z. Gold ★ balloons give power-ups.', start: onStreet(L.plcat, L.batllo), time: 100, target: 12,
+    init(M) { M.pop0 = BLAST.pops; for (const B of BLAST.balloons) blPlaceBalloon(B, { x: M.def.start.x, z: M.def.start.z }, 70); } },
+  { id: 'stunt', name: '🤸 Stunt Show', type: 'stunt', desc: 'Score 5,000 stunt points at the race circuit: big jumps, long flights and high flying all score. Land safely to bank them, because a crash loses the lot!', start: { x: CIRC.x - 230, z: CIRC.z + 200, h: Math.PI / 2 }, time: 80, target: 5000 },
 ];
+
+/* ================= SKY PARK: floating islands, gates and tunnels to thread, stars to find ================= */
+const SKY = [], SKYG = [], SKYSTARS = [];
+let skyFound = { g: [], s: [] }; try { skyFound = JSON.parse(localStorage.getItem('bcn-sky') || '{"g":[],"s":[]}'); if (!Array.isArray(skyFound.g) || !Array.isArray(skyFound.s)) throw 0; } catch (e) { skyFound = { g: [], s: [] }; }
+const skySave = () => { try { localStorage.setItem('bcn-sky', JSON.stringify(skyFound)); } catch (e) { } };
+{
+  const glow = (hex, k = .9) => new THREE.MeshStandardMaterial({ color: C(hex), emissive: C(hex), emissiveIntensity: k, roughness: .3, metalness: .2 });
+  const MAT = { ring: glow('#ff3bd4'), hard: glow('#ff7a1f'), frame: glow('#3be1ff'), tun: glow('#9b5bff'), done: glow('#5dff7a', .7) };
+  const starShape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, r = i % 2 ? .45 : 1.1; i ? starShape.lineTo(Math.sin(a) * r, Math.cos(a) * r) : starShape.moveTo(Math.sin(a) * r, Math.cos(a) * r); }
+  const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: .3, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 2 }); starGeo.center();
+  const starMat = new THREE.MeshStandardMaterial({ color: C('#ffd34a'), emissive: C('#ffb000'), emissiveIntensity: 1.1, metalness: .8, roughness: .2 });
+  const addStar = (x, y, z) => { const id = SKYSTARS.length, m = new THREE.Mesh(starGeo, starMat); m.position.set(x, y, z); m.visible = !skyFound.s.includes(id); scene.add(m); SKYSTARS.push({ id, m, x, y, z }); };
+  const tall = (x, z, y) => [['sagrada', 120], ['glories', 80], ['wvela', 70]].some(([k, r]) => LM[k] && Math.hypot(x - LM[k][0], z - LM[k][1]) < r) || (gridGet(bldGrid, x, z) || []).some(i => { const b = BLD[i]; return inPoly(b.pts, x, z) && y - 12 < groundH(b.cx, b.cz) + 4.2 + Math.max(0, b.lv - 1) * 3.1; });
+  // the route: a big loop over the city's landmarks
+  const A = [L.plcat, L.batllo, L.pedrera, L.sagrada, L.glories, L.arc, L.wvela, L.colom, MIS.espanya, L.plcat];
+  const pts = []; for (let i = 0; i < A.length - 1; i++) { const a = A[i], b = A[i + 1], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 140)); for (let k = 0; k < n; k++) pts.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, Math.atan2(b[0] - a[0], b[1] - a[1])]); }
+  const ring = (x, y, z, h, R, t, mat, kind) => { const m = new THREE.Mesh(new THREE.TorusGeometry(R, t, 12, 56), mat); m.position.set(x, y, z); m.rotation.y = h; scene.add(m); return m; };
+  pts.forEach(([x, z, h], k) => {
+    let y = groundH(x, z) + 42 + Math.sin(k * .7) * 14 + (k % 5 === 2 ? 18 : 0);
+    if (tall(x, z, y)) y += 60;
+    const kind = ['ring', 'frame', 'ring', 'hard', 'tun'][k % 5], id = SKYG.length, done = skyFound.g.includes(id), meshes = [];
+    let R = 9, t = .7;
+    if (kind === 'ring' || kind === 'hard') { R = kind === 'hard' ? 5.5 : 9; meshes.push(ring(x, y, z, h, R, t, done ? MAT.done : MAT[kind])); }
+    else if (kind === 'frame') { R = 8; const g = new THREE.Group(); for (const [w, hh, px, py] of [[2 * R + 2 * t, 2 * t, 0, R], [2 * R + 2 * t, 2 * t, 0, -R], [2 * t, 2 * R, R, 0], [2 * t, 2 * R, -R, 0]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, hh, 2 * t), done ? MAT.done : MAT.frame); b.position.set(px, py, 0); g.add(b); } g.position.set(x, y, z); g.rotation.y = h; scene.add(g); meshes.push(g); }
+    else { R = 7.5; for (let j = -2; j <= 2; j++) meshes.push(ring(x + Math.sin(h) * j * 12, y, z + Math.cos(h) * j * 12, h, R, t, done ? MAT.done : MAT.tun)); }
+    SKYG.push({ id, kind, x, y, z, h, R, t, len: kind === 'tun' ? 26 : 0, meshes, done, last: 0 });
+    for (const m of meshes) m.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    if (k % 3 === 1) addStar(x, y, z);
+  });
+  // floating islands to land on and explore
+  const grassM = new THREE.MeshStandardMaterial({ color: C('#5fae3c'), roughness: .9 }), rockM = new THREE.MeshStandardMaterial({ color: C('#7a6450'), roughness: .95, flatShading: true });
+  const trunkM = new THREE.MeshStandardMaterial({ color: C('#6a4a2a') }), leafM = new THREE.MeshStandardMaterial({ color: C('#2f8a3a'), flatShading: true }), padM = new THREE.MeshStandardMaterial({ color: C('#2a2e36'), roughness: .6 }), padL = glow('#ffcf1f', 1);
+  const fallTex = (() => { const cv = document.createElement('canvas'); cv.width = 32; cv.height = 128; const g = cv.getContext('2d'); g.fillStyle = 'rgba(200,235,255,.75)'; g.fillRect(0, 0, 32, 128); for (let k = 0; k < 60; k++) { g.fillStyle = `rgba(255,255,255,${rnd(.3, .9)})`; g.fillRect(Math.random() * 32, Math.random() * 128, rnd(1, 3), rnd(10, 40)); } const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 3); return t; })();
+  const fallM = new THREE.MeshBasicMaterial({ map: fallTex, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false });
+  ANIM.push(dt => { fallTex.offset.y -= dt * 1.6; });
+  [[L.plcat, 70], [L.pedrera, -80], [L.sagrada, 190], [L.arc, 90], [L.wvela, -140], [L.colom, 110], [MIS.espanya, -90], [L.batllo, 150], [L.glories, -160]].forEach(([p, off], k) => {
+    const x = p[0] + off, z = p[1] + off * .6, r = 18 + (k % 3) * 6, T = groundH(x, z) + 88 + (k % 4) * 12, g = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .96, 3, 40), grassM); top.position.y = -1.5; top.receiveShadow = top.castShadow = true; g.add(top);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(r * .95, r * 1.1, 14, 3), rockM); cone.rotation.x = Math.PI; cone.position.y = -3 - r * .55; cone.castShadow = true; g.add(cone);
+    for (let j = 0; j < 6; j++) { const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(1.5, 4)), rockM); const a = Math.random() * 6.28, rr = rnd(.3, .85) * r; rk.position.set(Math.cos(a) * rr, -4 - rnd(0, r * .6), Math.sin(a) * rr); g.add(rk); }
+    for (let j = 0; j < 5 + (k % 3); j++) { const a = j * 1.3 + k, rr = r * rnd(.5, .85), tx = Math.cos(a) * rr, tz = Math.sin(a) * rr;
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(.25, .4, 4, 6), trunkM); tr.position.set(tx, 2, tz); tr.castShadow = true; g.add(tr);
+      for (let q = 0; q < 2; q++) { const lf = new THREE.Mesh(new THREE.ConeGeometry(2.2 - q * .6, 3, 7), leafM); lf.position.set(tx, 4.2 + q * 1.6, tz); lf.castShadow = true; g.add(lf); } }
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, .12, 32), padM); pad.position.y = .06; pad.receiveShadow = true; g.add(pad);
+    const pl = new THREE.Mesh(new THREE.TorusGeometry(6.5, .18, 6, 40), padL); pl.rotation.x = Math.PI / 2; pl.position.y = .14; g.add(pl);
+    if (k % 2 === 0) { const wf = new THREE.Mesh(new THREE.PlaneGeometry(4, 60), fallM); wf.position.set(r * .98, -30, 0); wf.rotation.y = Math.PI / 2; g.add(wf); }
+    g.position.set(x, T, z); scene.add(g);
+    SKY.push({ kind: 'island', x, z, T, r });
+    for (let j = 0; j < 3; j++) { const a = j * 2.1 + k * .5; addStar(x + Math.cos(a) * r * .55, T + 1.6, z + Math.sin(a) * r * .55); }
+  });
+  for (const G of SKYG) SKY.push(G);
+}
+function skyHit(x, y, z) { // is this point inside a sky-park island or a gate's frame?
+  for (const s of SKY) {
+    const dx = x - s.x, dz = z - s.z;
+    if (s.kind === 'island') { if (Math.abs(dx) > s.r || Math.abs(dz) > s.r || y > s.T || y < s.T - 3 - s.r * 1.1) continue; const d = Math.hypot(dx, dz); if (y >= s.T - 3 ? d < s.r : d < s.r * .95 * (1 - (s.T - 3 - y) / (s.r * 1.1))) return true; continue; }
+    const ext = s.R + s.t + s.len + 2; if (Math.abs(dx) > ext || Math.abs(dz) > ext || Math.abs(y - s.y) > s.R + s.t + 1) continue;
+    const ch = Math.cos(s.h), sh = Math.sin(s.h), lx = dx * ch - dz * sh, lz = dx * sh + dz * ch, ly = y - s.y, w = s.t + .35;
+    if (s.kind === 'frame') { if (Math.abs(lz) < w && Math.max(Math.abs(lx), Math.abs(ly)) > s.R - w && Math.max(Math.abs(lx), Math.abs(ly)) < s.R + w) return true; continue; }
+    const rad = Math.abs(Math.hypot(lx, ly) - s.R);
+    if (s.kind === 'tun') { for (let j = -2; j <= 2; j++) if (Math.abs(lz - j * 12) < w && rad < w) return true; continue; }
+    if (Math.abs(lz) < w && rad < w) return true;
+  }
+  return false;
+}
+let skyHudT = 0, skyTold = false;
+function skyUpdate(dt) {
+  if (AWAY || foot.inside) return;
+  const onCar = !foot.on && !plane.on, P = plane.on ? { x: plane.x, y: plane.y, z: plane.z } : foot.on ? { x: foot.x, y: (foot.y || 0) + 1, z: foot.z } : { x: player.x, y: groundH(player.x, player.z) + (player.air || 0) + .7, z: player.z };
+  if (onCar && (player.air || 0) > 15 && !skyTold) { skyTold = true; show('☁️ Sky Park!', 'Floating islands, glowing gates and gold stars are up in the sky. Fly through the gates without crashing!', 3.5); }
+  for (const G of SKYG) { // flew through a gate?
+    const dx = P.x - G.x, dz = P.z - G.z; if (Math.abs(dx) > 40 || Math.abs(dz) > 40 || Math.abs(P.y - G.y) > 30) { G.last = 0; continue; }
+    const ch = Math.cos(G.h), sh = Math.sin(G.h), lx = dx * ch - dz * sh, lz = dx * sh + dz * ch, ly = P.y - G.y;
+    const end = G.len ? -G.len / 2 - 1 : 0, side = Math.sign(lz - (G.kind === 'tun' ? 0 : 0)) || 1;
+    const inside = G.kind === 'frame' ? Math.max(Math.abs(lx), Math.abs(ly)) < G.R - G.t : Math.hypot(lx, ly) < G.R - G.t;
+    if (G.last && side !== G.last && inside && Math.abs(lz) < 6 + (G.len ? G.len / 2 : 0)) {
+      blBurst(P.x, P.y, P.z, ['#ff3bd4', '#3be1ff', '#ffcf1f', '#ffffff'], 1.6); audio.ding(); skyHudT = 4;
+      if (!G.done) { G.done = true; skyFound.g.push(G.id); skySave(); earn(G.kind === 'hard' ? 40 : G.kind === 'tun' ? 30 : 20); for (const m of G.meshes) m.traverse(o => { if (o.isMesh) o.material = o.material.emissive ? (skyUpdate.doneM || (skyUpdate.doneM = new THREE.MeshStandardMaterial({ color: C('#5dff7a'), emissive: C('#5dff7a'), emissiveIntensity: .7, roughness: .3 }))) : o.material; }); show(G.kind === 'hard' ? '🎯 Tight one!' : G.kind === 'tun' ? '🌀 Tunnel!' : '✨ Sky gate!', `${skyFound.g.length} of ${SKYG.length} gates`, 1.4); }
+      else show('', 'Nice flying!', .8);
+    }
+    G.last = side;
+  }
+  const t = performance.now() / 1000;
+  for (const S of SKYSTARS) {
+    if (!S.m.visible) continue;
+    S.m.rotation.y = t * 2 + S.id; S.m.position.y = S.y + Math.sin(t * 2 + S.id) * .25;
+    if (Math.abs(S.x - P.x) < 4 && Math.abs(S.z - P.z) < 4 && Math.abs(S.y - P.y) < 4) { S.m.visible = false; skyFound.s.push(S.id); skySave(); earn(15); blBurst(S.x, S.y, S.z, ['#ffd34a', '#fff3b0', '#ffffff'], 1.2); blSound('power'); skyHudT = 4; show('⭐ Star!', `${skyFound.s.length} of ${SKYSTARS.length} found`, 1.3); }
+  }
+  skyHudT -= dt; const show2 = skyHudT > 0 || (onCar && (player.air || 0) > 10) || plane.on;
+  $('sky').hidden = !show2; if (show2 && frame % 6 === 0) $('skyS').textContent = `🟣 ${skyFound.g.length}/${SKYG.length} gates · ⭐ ${skyFound.s.length}/${SKYSTARS.length} stars`;
+}
+ANIM.push(dt => { try { skyUpdate(dt); } catch (e) { console.warn(e); } });
+
 for (const m of MISSIONS) if (!m.time) m.time = routeTime(m.start, m.cps, m.type === 'taxi' ? 13 : 20);
 let best = {}; try { best = JSON.parse(localStorage.getItem('bcn-run-best') || '{}'); } catch (e) { best = {}; }
 const saveBest = () => { try { localStorage.setItem('bcn-run-best', JSON.stringify(best)); } catch (e) { } };
@@ -3118,7 +3257,9 @@ function startMission(idx) {
   closeAll();
   const def = MISSIONS[idx];
   endChase();
-  M = { idx, def, cp: 0, t: def.time, score: 0, combo: 0, fare: 30, count: 3, stopT: 0, done: false, passed: false };
+  M = { idx, def, cp: 0, t: def.time, score: 0, combo: 0, fare: 30, count: 3, stopT: 0, done: false, passed: false, props: [] };
+  player.air = 0; player.vy = 0;
+  if (def.init) def.init(M);
   player.x = def.start.x; player.z = def.start.z; player.h = def.start.h; player.u = player.v = player.r = 0; player.gear = 1; player.steer = 0;
   lastSkid[0] = lastSkid[1] = null;
   if (def.type === 'chase') { police.mission = true; startPursuit(2); }
@@ -3134,12 +3275,13 @@ function endChase() { // missions and free-roam pursuits never overlap
 function finishMission(ok, text) {
   const def = M.def; let rec = '';
   if (ok) {
-    const val = def.type === 'drift' ? Math.round(M.score) : +(def.time - M.t).toFixed(2);
+    const pts = def.type === 'drift' || def.type === 'stunt', val = pts ? Math.round(M.score) : +(def.time - M.t).toFixed(2);
     const prev = best[def.id];
-    const better = prev == null || (def.type === 'drift' ? val > prev : val < prev);
+    const better = prev == null || (pts ? val > prev : val < prev);
     if (better) { best[def.id] = val; saveBest(); rec = ' New personal best.'; }
-    const pay = (def.type === 'chase' ? 400 : 150) + (better ? 100 : 0); earn(pay, true); rec += ` You earned €${pay}.`;
+    const pay = (def.type === 'chase' ? 400 : ['rings', 'smash', 'stunt'].includes(def.type) ? 300 : 150) + (better ? 100 : 0); earn(pay, true); rec += ` You earned €${pay}.`;
   }
+  for (const o of M.props || []) scene.remove(o);
   M = null; endChase();
   cpBeam.visible = cpNext.visible = arrow.visible = false;
   startMarkers.forEach(b => b.visible = true);
@@ -3154,6 +3296,8 @@ let lastResult = 0;
 function missionTarget() {
   if (!M) return null;
   const d = M.def;
+  if (d.type === 'smash') { let bt = null, bd = 1e9; for (const o of M.crates) if (o.visible) { const dd = Math.hypot(o.position.x - player.x, o.position.z - player.z); if (dd < bd) { bd = dd; bt = { x: o.position.x, z: o.position.z, label: 'Smash the crates' }; } } return bt; }
+  if (d.type === 'blitz' || d.type === 'stunt') return null;
   if (d.cps) return d.cps[M.cp];
   if (d.type === 'speed') return { x: d.radar.x, z: d.radar.z, label: 'Speed camera' };
   return null;
@@ -3187,6 +3331,28 @@ function updateMission(dt) {
       if (M.cp >= d.cps.length) return finishMission(true, d.type === 'taxi' ? `Both fares delivered with ${fmt(M.t)} to spare. Tips: €${M.fare}.` : `Finished in ${(d.time - M.t).toFixed(2)} s with the ${player.spec.name}.`);
       if (tgt.stop) show(d.type === 'taxi' && M.cp % 2 === 1 ? 'Passenger in' : 'Dropped off', '', 1.2);
     }
+  } else if (d.type === 'rings') {
+    const r = d.cps[M.cp], dist = Math.hypot(r.x - player.x, carTopY() - r.y, r.z - player.z), pl = performance.now() / 300;
+    M.rings.forEach((m, k) => { m.visible = k >= M.cp; m.material.color.set(k === M.cp ? 0x3be1ff : 0xffcf1f); m.material.opacity = k === M.cp ? .9 : .35; m.scale.setScalar(k === M.cp ? 1 + Math.sin(pl) * .05 : 1); });
+    obj = r.label; stats.push(['Distance', Math.round(dist) + ' m'], ['Height', Math.round(player.air || 0) + ' m']);
+    if (dist < 6.8) { M.cp++; audio.ding(); blBurst(r.x, r.y, r.z, ['#3be1ff', '#ffffff', '#ffcf1f'], 2);
+      if (M.cp >= d.cps.length) return finishMission(true, `All 8 rings in ${(d.time - M.t).toFixed(2)} s. You're a sky pilot!`); show('Ring ' + M.cp + '!', '', .7); }
+  } else if (d.type === 'smash') {
+    const left = M.crates.filter(o => o.visible), cy = carTopY();
+    for (const o of left) { const p = o.position; if (Math.hypot(p.x - player.x, p.y + .8 - cy, p.z - player.z) < 4.2) { o.visible = false; crateBoom(o); earn(10); show('💥 SMASH!', `${left.length - 1} left`, .9); } }
+    for (const o of left) o.rotation.y += dt * .4;
+    const n = M.crates.filter(o => o.visible).length; obj = n ? 'Smash through the floating crates' : ''; stats.push(['Crates', `${10 - n}/10`]);
+    if (!n) return finishMission(true, `All 10 crate stacks smashed in ${(d.time - M.t).toFixed(2)} s. Boom!`);
+  } else if (d.type === 'blitz') {
+    const n = BLAST.pops - M.pop0; obj = 'Pop balloons with the Splat Blaster (click or Z)'; stats.push(['Popped', `${n}/${d.target}`]);
+    if (n >= d.target) return finishMission(true, `${n} balloons popped with ${fmt(M.t)} to spare!`);
+  } else if (d.type === 'stunt') {
+    const air = player.air || 0;
+    if (player.lastCrash && performance.now() - player.lastCrash < 200 && M.combo > 0) { M.combo = 0; show('Crashed!', 'Stunt points lost', 1.2); $('drift').hidden = true; }
+    if (air > 1.5) { M.combo += (air * .6 + spd * .05) * dt * 60; $('drift').hidden = false; $('drift').textContent = '+' + Math.round(M.combo); }
+    else if (air <= 0 && M.combo > 0) { M.score += M.combo; show('+' + Math.round(M.combo), 'Stunt banked!', .9); audio.ding(); M.combo = 0; $('drift').hidden = true; }
+    obj = 'Jump (Shift) and fly. Land to bank the points'; stats.push(['Score', Math.round(M.score + M.combo) + ' / ' + d.target]);
+    if (M.score >= d.target) return finishMission(true, `${Math.round(M.score)} stunt points with ${fmt(M.t)} left. Legend!`);
   } else if (d.type === 'drift') {
     const beta = Math.abs(Math.atan2(player.v, Math.abs(player.u)));
     if (beta > .2 && spd > 7) { M.combo += beta * 57.3 * spd * dt * .12; $('drift').hidden = false; $('drift').textContent = '+' + Math.round(M.combo); }
@@ -3206,7 +3372,7 @@ function updateMission(dt) {
     if (police.pin >= 3) return finishMission(false, 'Boxed in. The police caught you.');
     if (M.t <= 0) return finishMission(true, `You stayed free for a minute. Final gap: ${Math.round(dist)} m.`);
   }
-  if (M.t <= 0) return finishMission(false, d.type === 'drift' ? `Time up at ${Math.round(M.score)} of ${d.target} points.` : 'Out of time. Try a faster car or cut through the chamfered corners.');
+  if (M.t <= 0) return finishMission(false, d.type === 'drift' || d.type === 'stunt' ? `Time up at ${Math.round(M.score)} of ${d.target} points.` : d.type === 'blitz' ? `Time up! ${BLAST.pops - M.pop0} of ${d.target} balloons.` : d.type === 'smash' ? 'Out of time. Fly straight at the crates: they smash on contact!' : d.type === 'rings' ? 'Out of time. Keep holding Shift to stay in the air.' : 'Out of time. Try a faster car or cut through the chamfered corners.');
   $('mObj').textContent = obj;
   $('mStats').innerHTML = stats.map(([k, v]) => `<div><small>${k}</small>${v}</div>`).join('');
 }
@@ -3541,6 +3707,7 @@ function toggleFoot() {
   if (plane.on) return exitPlane();
   if (!foot.on) {
     if (M) return show('', 'Finish or quit the mission first (Q).', 2.2);
+    if ((player.air || 0) > 2.5) return show('', 'Land on the ground first: it\'s a long way down!', 2);
     if (police.state === 'hunt' || police.arrest) return show('', "You can't get out while the police are chasing you!", 2.4);
     if (Math.hypot(player.u, player.v) > 3) return show('', 'Stop the car first.', 1.6);
     if (!foot.p) buildWalker();
@@ -6910,7 +7077,7 @@ function renderMissions() {
   $('missionGrid').innerHTML = MISSIONS.map((m, k) => {
     const b = best[m.id];
     return `<div class="card"><h3>${m.name}</h3><div class="tag">${m.desc}</div>
-      ${b != null ? `<div class="best">Best: ${m.type === 'drift' ? b + ' pts' : b + ' s'}</div>` : ''}
+      ${b != null ? `<div class="best">Best: ${m.type === 'drift' || m.type === 'stunt' ? b + ' pts' : b + ' s'}</div>` : ''}
       <button class="go" data-mission="${k}">Start mission</button></div>`;
   }).join('');
 }
@@ -6975,7 +7142,7 @@ function resetCar() { // back onto the nearest road, facing the way you were goi
   player.u = player.v = player.r = 0; lastSkid[0] = lastSkid[1] = null;
 }
 
-const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand', ShiftLeft: 'run', ShiftRight: 'run', KeyE: 'act' };
+const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand', ShiftLeft: 'run', ShiftRight: 'run', KeyE: 'act', KeyZ: 'shoot' };
 addEventListener('keydown', e => {
   if (e.target instanceof HTMLInputElement) return; // typing a car name
   if (KEYMAP[e.code]) { input[KEYMAP[e.code]] = 1; e.preventDefault(); }
@@ -7991,6 +8158,7 @@ function worldHit(x, y, z) { // did you fly into something tall?
     for (const o of AWAY.obs) { if (o.pyr) { const m = Math.max(Math.abs(x - o.x), Math.abs(z - o.z)); if (m < o.pyr && y < o.y0 + (o.h - o.y0) * (1 - m / o.pyr)) return true; } else if (Math.hypot(x - o.x, z - o.z) < o.r && y < o.h) return true; }
     return AWAY.hit ? AWAY.hit(x, y, z) : false;
   }
+  if (y > 25 && skyHit(x, y, z)) return true;
   if (JNG.here(x, z)) return JNG.built && JNG.hit(x, y, z);
   if (regionAt(x, z)) return false;
   if (inBox(x, z)) for (const i of gridGet(bldGrid, x, z) || []) { const b = BLD[i]; if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && inPoly(b.pts, x, z) && y < groundH(b.cx, b.cz) + 4.2 + Math.max(0, b.lv - 1) * 3.1) return true; }
@@ -8163,7 +8331,7 @@ function awayFrame(dt) {
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) { $('msg').hidden = true; $('sub').hidden = true; } }
   updateWallet(dt);
   audio.update(planeAudio(), 1e9, 1e9);
-  renderer.render(AWAY.scene, camera);
+  gfxRender(AWAY.scene);
 }
 
 
@@ -8668,6 +8836,30 @@ const clock = new THREE.Clock();
 let frame = 0;
 // ---- jump and fly: go fast enough and Shift launches the car; hold Shift in the air and wings fold out ----
 let toldJump = false;
+function carSkyHit(c, ay0, dt) {
+  c.crashCd = Math.max(0, (c.crashCd || 0) - dt);
+  const g0 = groundH(c.x, c.z), y = g0 + c.air + .6;
+  if (!worldHit(c.x, y, c.z)) return;
+  if (!worldHit(c.x, g0 + ay0 + .6, c.z)) { // came down from above: land on the roof
+    let lo = y, hi = y + 8; for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2; worldHit(c.x, m, c.z) ? lo = m : hi = m; }
+    c.air = hi - g0 - .6 + .01;
+    if (c.vy < -7) { audio.crash(Math.min(5, -c.vy / 5)); cam.shake = Math.min(1, -c.vy / 25); blBurst(c.x, hi, c.z, ['#bbbbbb', '#888888', '#ffb347'], 1.2); c.vy = -c.vy * .22; if (!c.toldRoof) { c.toldRoof = true; show('Rooftop landing!', 'Drive off the edge to drop back down.', 2); } }
+    else c.vy = 0;
+    c.u *= 1 - dt * .4; return;
+  }
+  // flew straight into a wall
+  const spd = Math.hypot(c.u, c.v), fx = Math.sin(c.h), fz = Math.cos(c.h); let pushed = false;
+  for (const i of gridGet(bldGrid, c.x, c.z) || []) { const B = BLD[i]; if (inPoly(B.pts, c.x, c.z) || bldPen(B, c.x, c.z, 2.4)) { const r = bldPen(B, c.x, c.z, 2.4); if (r) { c.x += r.nx * (r.p + .3); c.z += r.nz * (r.p + .3); pushed = true; } } }
+  if (!pushed) { c.x -= fx * 3.5; c.z -= fz * 3.5; }
+  if (c.crashCd <= 0) {
+    c.crashCd = .5; c.lastCrash = performance.now();
+    audio.crash(Math.min(8, 2 + spd / 6)); cam.shake = Math.min(1, .3 + spd / 30);
+    const hx = c.x + fx * 2.4, hz = c.z + fz * 2.4;
+    for (let k = 0; k < 3; k++) blBurst(hx + rnd(-1, 1), y + rnd(-1, 1), hz + rnd(-1, 1), ['#ffb347', '#ff6a00', '#ffe08a', '#9a9a9a', '#d8d2c4'], 1.4 + k * .4);
+    if (spd > 12) show('💥 CRASH!', spd > 40 ? 'What a smash!' : '', 1.1);
+  }
+  c.u = -c.u * .25; c.v *= .4; c.vy = Math.min(c.vy, 1);
+}
 function carAir(c, vis, dt) {
   const spd = Math.abs(c.u), live = !foot.on && !plane.on && !paused;
   if (live && !c.air && input.run && !c.runHeld && spd > 20) { c.vy = 4.5 + spd * .17; c.air = .02; audio.whoosh(); if (!toldJump) { toldJump = true; show('Jump!', IS_TOUCH ? 'Keep holding JUMP and stay fast to fly!' : 'Keep holding Shift and stay fast to fly! Steer with A/D, slow down to come back down.', 2.6); } }
@@ -8678,6 +8870,7 @@ function carAir(c, vis, dt) {
     if (fly) { const lift = clamp((spd - 34) * .14, -2.5, 7) - Math.max(0, c.air - 120) * .1; c.vy += (lift - c.vy) * dt * 1.4; c.u *= 1 - dt * .015; } // gliding: faster climbs, slower sinks
     else c.vy -= 9.8 * dt;
     c.air += c.vy * dt; c.r *= 1 - dt * .5;
+    if (c.air > 2.5) carSkyHit(c, c.air - c.vy * dt, dt); // smash into walls, land on rooftops
     if (c.air <= 0) { if (c.vy < -5) { c.hv = (c.hv || 0) - Math.min(4, -c.vy * .35); audio.pop(); if (c.vy < -14) { audio.crash(Math.min(4, -c.vy / 6)); c.u *= .6; } } c.air = 0; c.vy = 0; }
   }
   if (!vis.wings) { // folding wings with lights on the tips, tucked away until you fly
@@ -8711,6 +8904,7 @@ function mpMe() { // where I am and what I'm in, as plain numbers anyone can dra
   else { const rt = player.vis && player.vis.root; Object.assign(o, { m: 'car', k: player.spec && player.spec.model, kc: player.spec && player.spec.color, x: player.x, y: rt ? rt.position.y : 0, z: player.z, h: player.h }); }
   for (const k of ['x', 'y', 'z', 'h', 'p', 'q']) if (typeof o[k] === 'number') o[k] = Math.round(o[k] * 100) / 100;
   if (MP.say) { o.say = MP.say; o.sayT = MP.sayT; }
+  if (BLAST.shot && Date.now() - BLAST.shot[8] < 1500) o.sh = BLAST.shot;
   return o;
 }
 function mpTag(text, col, big) { // a name tag (or chat bubble) that stays readable at any distance
@@ -8785,6 +8979,7 @@ function mpTick(dt) {
     const key = pr.m + ':' + (pr.k || '') + ':' + (pr.kc || '') + ':' + (pr.i ?? '');
     if (a.key !== key) mpBuild(a, pr);
     const nm = mpName(pr) + (p.guest ? ' (guest)' : ''); if (a.name !== nm || a.col !== mpColOf(pr)) { if (a.tag) scene.remove(a.tag); a.tag = mpTag(nm, mpColOf(pr)); scene.add(a.tag); a.name = nm; a.col = mpColOf(pr); }
+    if (Array.isArray(pr.sh) && pr.sh.length === 9 && pr.sh[8] !== a.shT) { a.shT = pr.sh[8]; const v = pr.sh.map(Number); if (v.slice(0, 6).every(Number.isFinite) && Date.now() - v[8] < 3000) { blSpawn(v[0], v[1], v[2], v[3], v[4], v[5], ((v[6] | 0) % 6 + 6) % 6, v[7] === 1, mpName(pr)); if (Math.hypot(v[0] - focusPos().x, v[2] - focusPos().z) < 80) blSound('shot', .5); } }
     if (pr.say && pr.sayT !== a.sayT) { a.sayT = pr.sayT; if (a.bub) scene.remove(a.bub); a.bub = mpTag(mpClean(pr.say, 80), '#fff', true); a.bubT = 7; scene.add(a.bub); }
     const k = 1 - Math.exp(-dt * 10), ox = a.x, oz = a.z; // glide towards where they really are
     if (Math.hypot(pr.x - a.x, pr.z - a.z) > 60) { a.x = pr.x; a.z = pr.z; } else { a.x = lerp(a.x, pr.x, k); a.z = lerp(a.z, pr.z, k); }
@@ -8817,6 +9012,310 @@ function mpOpen(on) {
     room.onPeers(ch => { for (const p of ch.joined) if (p.kind === 'viewer' && !p.sameTab && !p.isMe) setTimeout(() => { const pr = (MP.room.peers().find(q => q.peer === p.peer) || {}).presence; show('👫 ' + mpName(pr) + ' is here!', 'Press Y to see where they are, chat, or zoom over to them.', 3); audio.ding(); }, 1500); mpRenderPanel(); }, () => { });
   } catch (e) { MP.room = null; } })();
 }
+/* ================= SPLAT BLASTER: paintballs, balloons and power-ups ================= */
+const PAINT = ['#ff3b6b', '#ffcf1f', '#3be1ff', '#7dff4f', '#b46bff', '#ff8a1f'];
+const POWERS = { rapid: { n: '⚡ Rapid fire', sub: 'Hold to spray paint super fast!' }, mega: { n: '💣 Mega splats', sub: 'Giant paint bombs that pop everything near them!' }, rainbow: { n: '🌈 Rainbow triple', sub: 'Three rainbow shots at once!' } };
+const BLAST = { balls: [], splats: [], splatK: 0, pops: 0, hits: 0, cool: 0, col: 0, pow: null, powT: 0, aim: null, mdown: false, shot: null, gunT: 0, balloons: [], bursts: [], burstK: 0 };
+const BL_GEO = new THREE.SphereGeometry(.09, 12, 8);
+const BL_MAT = PAINT.map(h => new THREE.MeshStandardMaterial({ color: C(h), emissive: C(h), emissiveIntensity: .7, roughness: .2 }));
+const SPLAT_MAT = (() => { // a few blob shapes, painted white so one texture serves every colour
+  const tex = [0, 1, 2].map(v => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.fillStyle = '#fff';
+    const blob = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    blob(64, 64, 26 + v * 3);
+    for (let k = 0; k < 9 + v * 3; k++) { const a = Math.random() * 6.28, r = rnd(18, 34), w = rnd(5, 11); g.beginPath(); g.moveTo(64 + Math.cos(a + .35) * 14, 64 + Math.sin(a + .35) * 14); g.lineTo(64 + Math.cos(a) * (r + 12), 64 + Math.sin(a) * (r + 12)); g.lineTo(64 + Math.cos(a - .35) * 14, 64 + Math.sin(a - .35) * 14); g.fill(); blob(64 + Math.cos(a) * (r + 12), 64 + Math.sin(a) * (r + 12), w * .8); }
+    for (let k = 0; k < 14; k++) { const a = Math.random() * 6.28, r = rnd(40, 60); blob(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, rnd(1.5, 4)); }
+    const t = new THREE.CanvasTexture(cv); t.anisotropy = 4; return t;
+  });
+  return PAINT.map(h => tex.map(t => new THREE.MeshStandardMaterial({ color: C(h), map: t, alphaTest: .45, roughness: .28, metalness: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })));
+})();
+const SPLAT_GEO = new THREE.PlaneGeometry(1, 1);
+function blSplat(x, y, z, nx, ny, nz, col, size) { // stick a paint splat on whatever was hit
+  let m = BLAST.splats[BLAST.splatK % 240];
+  if (!m) { m = new THREE.Mesh(SPLAT_GEO, SPLAT_MAT[0][0]); m.receiveShadow = true; scene.add(m); BLAST.splats.push(m); }
+  BLAST.splatK++;
+  m.material = SPLAT_MAT[col][(Math.random() * 3) | 0]; m.visible = true;
+  m.position.set(x + nx * .03, y + ny * .03, z + nz * .03); m.lookAt(x + nx, y + ny, z + nz); m.rotateZ(Math.random() * 6.28);
+  const s = size * rnd(.8, 1.25); m.scale.set(s, s, 1);
+}
+{ // confetti and paint bursts
+  for (let k = 0; k < 8; k++) {
+    const N = 48, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ size: .16, vertexColors: true })); p.visible = false; p.frustumCulled = false; scene.add(p);
+    BLAST.bursts.push({ p, v: new Float32Array(N * 3), life: 0, N });
+  }
+}
+function blBurst(x, y, z, cols, power = 1) {
+  const B = BLAST.bursts[BLAST.burstK++ % BLAST.bursts.length], P = B.p.geometry.attributes.position, Cc = B.p.geometry.attributes.color, c = new THREE.Color();
+  for (let i = 0; i < B.N; i++) { P.setXYZ(i, x, y, z); c.copy(C(pick(cols))); Cc.setXYZ(i, c.r, c.g, c.b); const a = Math.random() * 6.28, u = rnd(-1, 1), s = rnd(2, 6) * power, r = Math.sqrt(1 - u * u); B.v[i * 3] = Math.cos(a) * r * s; B.v[i * 3 + 1] = u * s + 2; B.v[i * 3 + 2] = Math.sin(a) * r * s; }
+  P.needsUpdate = Cc.needsUpdate = true; B.life = 1.5; B.p.visible = true;
+}
+{ // balloons to pop: gold star ones hold a power-up
+  const pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14, a = t * Math.PI; pts.push(new THREE.Vector2(Math.max(.001, Math.sin(a) * (.42 + .1 * t) * (1 - .25 * (1 - t) ** 3)), -Math.cos(a) * .55)); }
+  const geo = new THREE.LatheGeometry(pts, 20), knot = new THREE.ConeGeometry(.06, .1, 8);
+  const sg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -.58, 0), new THREE.Vector3(.05, -1.2, .03), new THREE.Vector3(-.03, -1.9, 0)]), sm = new THREE.LineBasicMaterial({ color: 0xeeeeee });
+  for (let k = 0; k < 28; k++) {
+    const gold = k % 6 === 0, col = gold ? -1 : k % PAINT.length, g = new THREE.Group();
+    const mat = gold ? new THREE.MeshStandardMaterial({ color: C('#ffd34a'), metalness: .9, roughness: .18, emissive: C('#6a4a00'), emissiveIntensity: .5 }) : new THREE.MeshPhysicalMaterial({ color: C(PAINT[col]), roughness: .22, clearcoat: 1, clearcoatRoughness: .1, emissive: C(PAINT[col]), emissiveIntensity: .12 });
+    const b = new THREE.Mesh(geo, mat); b.castShadow = true; g.add(b);
+    const kn = new THREE.Mesh(knot, mat); kn.position.y = -.6; kn.rotation.x = Math.PI; g.add(kn); g.add(new THREE.Line(sg, sm));
+    if (gold) { const st = mpTag('★', '#fff', true); st.material.depthTest = true; st.scale.multiplyScalar(.6); st.position.y = 1; g.add(st); }
+    g.visible = false; scene.add(g);
+    BLAST.balloons.push({ g, gold, col, x: 0, y: 0, z: 0, by: 0, ph: Math.random() * 6, dead: 0, live: false });
+  }
+}
+function blPlaceBalloon(B, f, rMax = 140) {
+  for (let t = 0; t < 12; t++) {
+    const a = Math.random() * 6.28, r = rnd(rMax < 100 ? 10 : 22, rMax), x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r;
+    if (regionAt(x, z) || penOct(x, z, 1.2)) continue;
+    const gy = Math.max(worldH(x, z), 0); B.x = x; B.z = z; B.by = gy + rnd(2.8, 13); B.live = true; B.g.visible = true; return;
+  }
+}
+function blPop(B, by) {
+  B.live = false; B.g.visible = false; B.dead = 4;
+  blBurst(B.x, B.y, B.z, B.gold ? ['#ffd34a', '#fff3b0', '#ff8a1f'] : [PAINT[B.col], '#ffffff', PAINT[(B.col + 2) % 6]], 1.2);
+  blSound('pop');
+  if (!by) return; // a friend popped it
+  BLAST.pops++; earn(B.gold ? 25 : 5);
+  if (B.gold) { const k = pick(Object.keys(POWERS)); BLAST.pow = k; BLAST.powT = 12; show(POWERS[k].n, POWERS[k].sub, 2.5); blSound('power'); }
+}
+function blSound(kind, vol = 1) {
+  const A = audio.ctx; if (!A || !audio.on || !audio.noise) return;
+  const t = A.currentTime, s = A.createBufferSource(); s.buffer = audio.noise; s.playbackRate.value = rnd(.8, 1.2);
+  const fl = A.createBiquadFilter(), g = A.createGain(); s.connect(fl); fl.connect(g); g.connect(audio.master);
+  const env = (a, d, peak) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak * vol, t + a); g.gain.exponentialRampToValueAtTime(.001, t + a + d); s.start(t, Math.random()); s.stop(t + a + d + .05); };
+  if (kind === 'shot') { fl.type = 'bandpass'; fl.frequency.setValueAtTime(2400, t); fl.frequency.exponentialRampToValueAtTime(500, t + .12); fl.Q.value = 1.4; env(.004, .12, .5);
+    const o = A.createOscillator(), og = A.createGain(); o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(60, t + .1); og.gain.setValueAtTime(.35 * vol, t); og.gain.exponentialRampToValueAtTime(.001, t + .12); o.connect(og); og.connect(audio.master); o.start(t); o.stop(t + .14); }
+  else if (kind === 'splat') { fl.type = 'lowpass'; fl.frequency.setValueAtTime(1800, t); fl.frequency.exponentialRampToValueAtTime(200, t + .2); env(.003, .22, .55); }
+  else if (kind === 'pop') { fl.type = 'highpass'; fl.frequency.value = 900; env(.001, .09, .9); }
+  else if (kind === 'water') { fl.type = 'bandpass'; fl.frequency.value = 700; fl.Q.value = .8; env(.01, .3, .4); }
+  else if (kind === 'power') { s.stop(t); [523, 659, 784, 1047].forEach((f, i) => { const o = A.createOscillator(), og = A.createGain(); o.type = 'triangle'; o.frequency.value = f; og.gain.setValueAtTime(0, t + i * .07); og.gain.linearRampToValueAtTime(.18, t + i * .07 + .01); og.gain.exponentialRampToValueAtTime(.001, t + i * .07 + .25); o.connect(og); og.connect(audio.master); o.start(t + i * .07); o.stop(t + i * .07 + .3); }); }
+}
+const blCan = () => !paused && !AWAY && !plane.on && !foot.inside && !foot.fish && !foot.swim && !(foot.boat && foot.boat.swim) && $('bigmap').hidden;
+function blMuzzle() { // where the paint comes out, and how fast you're already going
+  if (foot.on && foot.boat) { const b = boat; return { x: b.x, y: (b.g ? b.g.position.y : 0) + 1.6, z: b.z, h: b.h, vx: Math.sin(b.h) * b.v, vz: Math.cos(b.h) * b.v }; }
+  if (foot.on) { const f = foot, h = f.h; return { x: f.x + Math.sin(h) * .55 + Math.cos(h) * -.22, y: f.y + 1.25, z: f.z + Math.cos(h) * .55 - Math.sin(h) * -.22, h, vx: Math.sin(h) * f.v, vz: Math.cos(h) * f.v }; }
+  const c = player, rt = c.vis && c.vis.root, fx = Math.sin(c.h), fz = Math.cos(c.h), vx = c.u * fx + c.v * fz, vz = c.u * fz - c.v * fx;
+  return { x: c.x + fx * 1.2, y: (rt ? rt.position.y : 0) + 1.55, z: c.z + fz * 1.2, h: c.h, vx, vz };
+}
+const _blR = new THREE.Raycaster(), _blV = new THREE.Vector2(), _blT = new THREE.Vector3();
+function blFire() {
+  const mz = blMuzzle(), SPD = 58; let dx, dy, dz;
+  if (BLAST.aim && BLAST.mdown) { // aim where the mouse points: walk along that ray until it meets the world
+    _blV.set(BLAST.aim[0], BLAST.aim[1]); _blR.setFromCamera(_blV, camera); const o = _blR.ray.origin, d = _blR.ray.direction; let L = 90;
+    for (let s = 3; s < 160; s += 1.5) { const x = o.x + d.x * s, y = o.y + d.y * s, z = o.z + d.z * s; if (y < worldH(x, z) || worldHit(x, y, z) || BLAST.balloons.some(B => B.live && (B.x - x) ** 2 + (B.y - y) ** 2 + (B.z - z) ** 2 < .5)) { L = s; break; } }
+    _blT.copy(o).addScaledVector(d, L); dx = _blT.x - mz.x; dy = _blT.y - mz.y; dz = _blT.z - mz.z;
+    const D = Math.hypot(dx, dy, dz) || 1, tt = D / SPD; dx /= D; dy /= D; dz /= D; dy += .5 * 9.81 * .55 * tt / SPD; // aim up a touch for the drop
+  } else { dx = Math.sin(mz.h); dz = Math.cos(mz.h); dy = .07; }
+  const pw = BLAST.pow, n = pw === 'rainbow' ? 3 : 1;
+  for (let i = 0; i < n; i++) {
+    const sp = (i - (n - 1) / 2) * .09, cs = Math.cos(sp), sn = Math.sin(sp), ex = dx * cs + dz * sn, ez = dz * cs - dx * sn;
+    const col = pw === 'rainbow' ? (BLAST.col + i * 2) % 6 : BLAST.col;
+    blSpawn(mz.x, mz.y, mz.z, ex * SPD + mz.vx, dy * SPD, ez * SPD + mz.vz, col, pw === 'mega', null);
+  }
+  BLAST.shot = [mz.x, mz.y, mz.z, dx * SPD + mz.vx, dy * SPD, dz * SPD + mz.vz].map(v => Math.round(v * 100) / 100).concat([BLAST.col, pw === 'mega' ? 1 : 0, Date.now()]);
+  BLAST.col = (BLAST.col + 1) % 6; BLAST.gunT = 4;
+  blSound('shot', pw === 'mega' ? 1.4 : 1);
+}
+function blSpawn(x, y, z, vx, vy, vz, col, mega, from) {
+  let b = BLAST.balls.find(q => !q.on);
+  if (!b) { if (BLAST.balls.length >= 90) return; b = { m: new THREE.Mesh(BL_GEO, BL_MAT[0]) }; b.m.castShadow = true; scene.add(b.m); BLAST.balls.push(b); }
+  Object.assign(b, { on: true, x, y, z, vx, vy, vz, col, mega, from, life: 3.5 }); b.m.material = BL_MAT[col]; b.m.visible = true; b.m.scale.setScalar(mega ? 2.6 : 1);
+}
+function blHitBall(b, x, y, z) { // what did this paintball run into?
+  const R = b.mega ? .25 : .1;
+  for (const B of BLAST.balloons) if (B.live && (B.x - x) ** 2 + (B.y - y) ** 2 + (B.z - z) ** 2 < (.5 + R) ** 2) { blPop(B, !b.from); return 'pop'; }
+  if (b.from) { // a friend's shot: did it get me?
+    const me = foot.on && !foot.boat ? { x: foot.x, y: foot.y, z: foot.z, r: .55, h: 1.9 } : foot.on ? { x: boat.x, y: 0, z: boat.z, r: 1.6, h: 2.5 } : { x: player.x, y: player.vis && player.vis.root ? player.vis.root.position.y : 0, z: player.z, r: 1.9, h: 1.6 };
+    if (Math.hypot(me.x - x, me.z - z) < me.r && y > me.y - .2 && y < me.y + me.h) { blScreenSplat(b.col); show('💥 Splat!', `${b.from} got you!`, 1.8); return 'me'; }
+  } else for (const [, a] of MP.av) { // or did mine get a friend?
+    if (!a.obj || !a.obj.visible) continue; const o = a.obj.position, car = a.key && a.key.startsWith('car');
+    if (Math.hypot(o.x - x, o.z - z) < (car ? 1.9 : .6) && y > o.y - .2 && y < o.y + (car ? 1.6 : 1.9)) { BLAST.hits++; show('💥 Got ' + (a.name || 'them') + '!', '', 1.5); return 'friend'; }
+  }
+  for (const q of peds) {
+    if (q.x === undefined || Math.abs(q.x - x) > .5 || Math.abs(q.z - z) > .5) continue;
+    const gy = q.kind === 'pier' ? PIER.h : groundH(q.x, q.z); if (y < gy || y > gy + 1.85) continue;
+    const l = Math.hypot(b.vx, b.vz) || 1; q.scared = 3; q.dodge = Math.max(q.dodge || 0, .2); const sd = Math.random() < .5 ? 1 : -1; q.dx = -b.vz / l * sd; q.dz = b.vx / l * sd;
+    blSplat(q.x, gy, q.z, 0, 1, 0, b.col, b.mega ? 2.4 : 1.1); if (!b.from) BLAST.hits++; return 'ped';
+  }
+  for (const a of agents) {
+    if (Math.abs(a.x - x) > 2.4 || Math.abs(a.z - z) > 2.4) continue; const gy = groundH(a.x, a.z);
+    const fx = Math.sin(a.h), fz = Math.cos(a.h), al = (x - a.x) * fx + (z - a.z) * fz, lt = (x - a.x) * fz - (z - a.z) * fx;
+    if (Math.abs(al) < 2.3 && Math.abs(lt) < 1 && y > gy && y < gy + 1.5) { if (!b.from) BLAST.hits++; return 'car'; }
+  }
+  return null;
+}
+function blScreenSplat(col) {
+  const el = $('splatScr'); el.textContent = '';
+  for (let k = 0; k < 5; k++) { const d = document.createElement('i'); const s = rnd(90, 220); d.style.cssText = `left:${rnd(5, 80)}%;top:${rnd(5, 70)}%;width:${s}px;height:${s}px;background:${PAINT[col]}`; el.append(d); }
+  el.hidden = false; el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade'); clearTimeout(blScreenSplat.t); blScreenSplat.t = setTimeout(() => el.hidden = true, 2600);
+  blSound('splat', 1.3);
+}
+function blStep(b, h) {
+  const px = b.x, py = b.y, pz = b.z;
+  b.vy -= 9.81 * .55 * h; b.x += b.vx * h; b.y += b.vy * h; b.z += b.vz * h; b.life -= h;
+  const x = b.x, y = b.y, z = b.z, big = b.mega ? 2.6 : 1;
+  const hit = blHitBall(b, x, y, z);
+  if (hit) { blBurst(x, y, z, [PAINT[b.col], PAINT[b.col], '#ffffff'], b.mega ? 1 : .5); if (hit !== 'pop' && hit !== 'me') blSound('splat', .7); if (b.mega) blMega(b, x, y, z); return false; }
+  if (worldWater(x, z) && y < .05) { blBurst(x, .05, z, ['#e8f6ff', '#bfe6ff', PAINT[b.col]], .5); blSound('water', .6); return false; }
+  const gy = worldH(x, z), pierY = onPier(x, z) ? PIER.h : -1e9, fl = Math.max(gy, pierY);
+  if (y < fl) { blSplat(x, fl, z, 0, 1, 0, b.col, 1.15 * big); blBurst(x, fl + .05, z, [PAINT[b.col]], .4); blSound('splat', .6); if (b.mega) blMega(b, x, fl, z); return false; }
+  if (worldHit(x, y, z)) { // a wall or a roof: work out which way it faces
+    let nx = -b.vx, ny = 0, nz = -b.vz;
+    if (!worldHit(x, py, z) && py > y) { nx = 0; ny = 1; nz = 0; } // came down onto a roof
+    else for (const i of gridGet(bldGrid, x, z) || []) { const B = BLD[i]; if (inPoly(B.pts, x, z)) { const r = bldPen(B, x, z, 0); if (r) { nx = r.nx; nz = r.nz; } break; } }
+    const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    // back up to the surface
+    let lo = 0, hi = 1; for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; worldHit(px + (x - px) * m, py + (y - py) * m, pz + (z - pz) * m) ? hi = m : lo = m; }
+    const sx = px + (x - px) * lo, sy = py + (y - py) * lo, sz = pz + (z - pz) * lo;
+    blSplat(sx, sy, sz, nx, ny, nz, b.col, 1.25 * big); blBurst(sx, sy, sz, [PAINT[b.col]], .4); blSound('splat', .6); if (b.mega) blMega(b, sx, sy, sz);
+    return false;
+  }
+  return b.life > 0;
+}
+function blMega(b, x, y, z) { // a paint bomb: pops every balloon close by and splashes round it
+  for (const B of BLAST.balloons) if (B.live && (B.x - x) ** 2 + (B.y - y) ** 2 + (B.z - z) ** 2 < 36) blPop(B, !b.from);
+  for (const q of peds) if (q.x !== undefined && Math.abs(q.x - x) < 5 && Math.abs(q.z - z) < 5) { q.scared = 3; const dx = q.x - x, dz = q.z - z, l = Math.hypot(dx, dz) || 1; q.dx = dx / l; q.dz = dz / l; q.dodge = Math.max(q.dodge || 0, .2); }
+  for (let k = 0; k < 5; k++) { const a = Math.random() * 6.28, r = rnd(1.5, 4), sx = x + Math.cos(a) * r, sz = z + Math.sin(a) * r; if (!worldWater(sx, sz)) blSplat(sx, Math.max(worldH(sx, sz), onPier(sx, sz) ? PIER.h : -1e9), sz, 0, 1, 0, (b.col + k) % 6, rnd(.8, 1.6)); }
+}
+let blGun = null;
+function blGunModel() {
+  const g = new THREE.Group(), M = (c, m = .3, r = .35) => new THREE.MeshStandardMaterial({ color: C(c), metalness: m, roughness: r });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(.09, .13, .42), M('#20242c', .4, .4)); g.add(body);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(.03, .035, .32, 12), M('#c0c6cf', .9, .2)); bar.rotation.x = Math.PI / 2; bar.position.set(0, .02, .34); g.add(bar);
+  const tank = new THREE.Mesh(new THREE.SphereGeometry(.11, 16, 12), new THREE.MeshPhysicalMaterial({ color: C('#ff3b6b'), roughness: .1, clearcoat: 1, transmission: 0, emissive: C('#ff3b6b'), emissiveIntensity: .25 })); tank.position.set(0, .14, -.02); g.add(tank); g.userData.tank = tank;
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(.07, .16, .07), M('#12141a')); grip.position.set(0, -.12, -.1); grip.rotation.x = .3; g.add(grip);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+function blHud() {
+  const on = BLAST.pops || BLAST.hits || BLAST.pow || BLAST.gunT > 0;
+  $('blast').hidden = !on; if (!on) return;
+  $('blT').textContent = BLAST.pow ? `${POWERS[BLAST.pow].n} · ${Math.ceil(BLAST.powT)} s` : '🎨 Splat Blaster';
+  $('blS').textContent = `🎈 ${BLAST.pops} popped · 💥 ${BLAST.hits} splats`;
+  $('blP').style.width = BLAST.pow ? (BLAST.powT / 12 * 100) + '%' : '0%';
+}
+function blUpdate(dt) {
+  const hide = AWAY || foot.inside;
+  // balloons drift around you
+  const f = focusPos();
+  for (const B of BLAST.balloons) {
+    if (hide) { B.g.visible = false; continue; }
+    if (!B.live) { B.dead -= dt; if (B.dead <= 0) blPlaceBalloon(B, f); continue; }
+    if (Math.abs(B.x - f.x) + Math.abs(B.z - f.z) > 300) { blPlaceBalloon(B, f); continue; }
+    B.ph += dt; B.y = B.by + Math.sin(B.ph * .8) * .35; B.g.visible = true;
+    B.g.position.set(B.x, B.y, B.z); B.g.rotation.set(Math.sin(B.ph * .6) * .12, B.ph * .3, Math.cos(B.ph * .5) * .1);
+  }
+  // shooting
+  BLAST.cool -= dt; BLAST.gunT -= dt;
+  if (BLAST.pow) { BLAST.powT -= dt; if (BLAST.powT <= 0) BLAST.pow = null; }
+  const want = (input.shoot || BLAST.mdown) && blCan();
+  if (want && BLAST.cool <= 0) { blFire(); BLAST.cool = BLAST.pow === 'rapid' ? .07 : .22; }
+  for (const b of BLAST.balls) {
+    if (!b.on) continue;
+    if (hide) { b.on = false; b.m.visible = false; continue; }
+    let alive = true; for (let s = 0; s < 3 && alive; s++) alive = blStep(b, dt / 3);
+    if (!alive) { b.on = false; b.m.visible = false; } else b.m.position.set(b.x, b.y, b.z);
+  }
+  for (const B of BLAST.bursts) {
+    if (B.life <= 0) continue; B.life -= dt; if (B.life <= 0) { B.p.visible = false; continue; }
+    const P = B.p.geometry.attributes.position, a = P.array;
+    for (let i = 0; i < B.N; i++) { B.v[i * 3 + 1] -= 9.81 * dt; B.v[i * 3] *= 1 - dt; B.v[i * 3 + 2] *= 1 - dt; a[i * 3] += B.v[i * 3] * dt; a[i * 3 + 1] += B.v[i * 3 + 1] * dt; a[i * 3 + 2] += B.v[i * 3 + 2] * dt; }
+    P.needsUpdate = true; B.p.material.size = .16 * Math.min(1, B.life * 1.5);
+  }
+  // the blaster in your hand
+  if (foot.p) {
+    if (!blGun) blGun = blGunModel();
+    if (blGun.parent !== foot.p.root) foot.p.root.add(blGun);
+    blGun.visible = foot.on && !foot.boat && !foot.fish && !foot.swim && BLAST.gunT > 0;
+    blGun.position.set(-.22, 1.18, .42); blGun.userData.tank.material.color.copy(C(PAINT[BLAST.col])); blGun.userData.tank.material.emissive.copy(C(PAINT[BLAST.col]));
+  }
+  if (frame % 6 === 0) blHud();
+}
+ANIM.push(dt => { try { blUpdate(dt); } catch (e) { console.warn(e); } });
+{ // mouse: click (and hold) on the world to shoot where you point
+  const cv = $('c');
+  const at = e => { const r = cv.getBoundingClientRect(); BLAST.aim = [(e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1]; };
+  cv.addEventListener('pointerdown', e => { if (IS_TOUCH || e.button !== 0) return; at(e); BLAST.mdown = true; audio.init(); });
+  cv.addEventListener('pointermove', e => { if (BLAST.mdown) at(e); });
+  addEventListener('pointerup', () => { BLAST.mdown = false; });
+  addEventListener('blur', () => { BLAST.mdown = false; });
+}
+
+/* ================= GRAPHICS: Low (Chromebooks) · High · Insane ================= */
+const GFX = { lv: 1, names: ['Low', 'High', 'Insane'], comp: null, loading: false, grade: null, bloom: null, rp: null };
+try { const s = localStorage.getItem('bcn-gfx'); GFX.lv = s !== null ? +s : (/CrOS/.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4 ? 0 : (navigator.hardwareConcurrency || 0) >= 8 && !IS_TOUCH ? 2 : 1); } catch (e) { GFX.lv = /CrOS/.test(navigator.userAgent) ? 0 : 1; }
+if (!(GFX.lv >= 0 && GFX.lv <= 2)) GFX.lv = 1;
+const GRADE = { // tone-mapped scene in, finished picture out: colour grade, lens vignette, a hint of fringing, film grain
+  uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uSun: { value: new THREE.Vector3(.5, .5, 0) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uT; uniform vec2 uRes; uniform vec3 uSun; varying vec2 vUv;
+  vec3 toSRGB(vec3 c){ c = max(c, 0.); return mix(c * 12.92, 1.055 * pow(c, vec3(1./2.4)) - .055, step(.0031308, c)); }
+  float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  void main(){
+    vec2 d = vUv - .5; float r2 = dot(d, d);
+    vec2 px = 1. / uRes;
+    vec3 c = texture2D(tDiffuse, vUv).rgb;
+    // gentle sharpening so the detail pops
+    vec3 bl = (texture2D(tDiffuse, vUv + vec2(px.x, 0.)).rgb + texture2D(tDiffuse, vUv - vec2(px.x, 0.)).rgb + texture2D(tDiffuse, vUv + vec2(0., px.y)).rgb + texture2D(tDiffuse, vUv - vec2(0., px.y)).rgb) * .25;
+    c += (c - bl) * .2;
+    // the lens fringes colour a touch towards the corners
+    vec2 ca = d * r2 * .004; c.r = mix(c.r, texture2D(tDiffuse, vUv + ca).r, .8); c.b = mix(c.b, texture2D(tDiffuse, vUv - ca).b, .8);
+    // the sun flares in the lens when it's on screen and not hidden behind something
+    if (uSun.z > 0.) {
+      float sv = smoothstep(.75, .98, dot(texture2D(tDiffuse, uSun.xy).rgb, vec3(.33))) * uSun.z;
+      vec2 asp = vec2(uRes.x / uRes.y, 1.), sd = (vUv - uSun.xy) * asp; float dd = length(sd);
+      vec3 fl = vec3(1., .72, .42) * (pow(max(0., 1. - dd * 1.6), 5.) * .55 + pow(max(0., 1. - dd * 5.), 3.) * .5);
+      fl += vec3(1., .8, .55) * max(0., 1. - abs(sd.y) * 90.) * max(0., 1. - abs(sd.x) * 1.4) * .25; // a horizontal anamorphic streak
+      vec2 ax = .5 - uSun.xy; // ghost discs along the line through the middle
+      for (int i = 1; i < 4; i++) { vec2 gp = uSun.xy + ax * (float(i) * .55 + .2); float g = length((vUv - gp) * asp); fl += vec3(.45, .7, 1.) * smoothstep(.06 + float(i) * .02, .03, g) * .06 / float(i); }
+      c += fl * sv;
+    }
+    c = toSRGB(c);
+    // grade: golden-hour warmth, teal shadows, rich colour and deeper contrast, like a film
+    float l = dot(c, vec3(.2126, .7152, .0722));
+    c = mix(vec3(l), c, 1.24);
+    c = c * c * (3. - 2. * c) * .35 + c * .65;
+    c += vec3(.05, .022, -.035) * smoothstep(.4, 1., l) + vec3(-.03, .008, .04) * (1. - smoothstep(0., .45, l));
+    c *= 1. - smoothstep(.12, .75, r2) * .38;
+    c += (hash(vUv * uRes + uT) - .5) * .022;
+    gl_FragColor = vec4(clamp(c, 0., 1.), 1.);
+  }`
+};
+function gfxLoad(cb) { // the post-processing passes only load if someone picks Insane
+  if (THREE.UnrealBloomPass) return cb(); if (GFX.loading) return; GFX.loading = true;
+  const base = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/', files = ['shaders/CopyShader', 'shaders/LuminosityHighPassShader', 'postprocessing/EffectComposer', 'postprocessing/RenderPass', 'postprocessing/ShaderPass', 'postprocessing/UnrealBloomPass'];
+  let i = 0; const next = () => { if (i >= files.length) { GFX.loading = false; return cb(); } const s = document.createElement('script'); s.src = base + files[i++] + '.js'; s.onload = next; s.onerror = () => { GFX.loading = false; show('Insane graphics need the internet', 'Staying on High for now.', 3); setGfx(1); }; document.head.append(s); };
+  next();
+}
+function gfxBuild() {
+  const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio();
+  const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  const comp = new THREE.EffectComposer(renderer, rt);
+  GFX.rp = new THREE.RenderPass(scene, camera); comp.addPass(GFX.rp);
+  GFX.bloom = new THREE.UnrealBloomPass(new THREE.Vector2(w, h), .62, .6, .78); comp.addPass(GFX.bloom);
+  GFX.grade = new THREE.ShaderPass(GRADE); comp.addPass(GFX.grade);
+  comp.setPixelRatio(pr); comp.setSize(w, h); GFX.comp = comp;
+}
+function setGfx(lv) {
+  GFX.lv = lv; try { localStorage.setItem('bcn-gfx', lv); } catch (e) { }
+  $('gfxT').textContent = 'Graphics: ' + GFX.names[lv];
+  renderer.setPixelRatio(lv === 0 ? Math.min(devicePixelRatio, 1) : lv === 1 ? Math.min(devicePixelRatio, 1.75) : Math.min(devicePixelRatio, 2));
+  const sm = lv === 0 ? 1024 : lv === 1 ? 2048 : 4096;
+  if (sun.shadow.mapSize.x !== sm) { sun.shadow.mapSize.set(sm, sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  renderer.toneMappingExposure = lv === 2 ? .85 : .8;
+  if (lv === 2) { if (!GFX.comp) gfxLoad(() => { if (GFX.lv === 2 && !GFX.comp) gfxBuild(); }); }
+  resize(); if (GFX.comp) { GFX.comp.setPixelRatio(renderer.getPixelRatio()); GFX.comp.setSize(innerWidth, innerHeight); }
+}
+const _gfxF = new THREE.Vector3();
+function gfxRender(sc) {
+  if (GFX.lv === 2 && GFX.comp) { GFX.rp.scene = sc; GFX.rp.camera = camera; GFX.grade.uniforms.uT.value = (frame % 600) * .37; { const sp = _blT.copy(sunDir).multiplyScalar(2000).add(camera.position).project(camera), fw = camera.getWorldDirection(_gfxF).dot(sunDir); GFX.grade.uniforms.uSun.value.set(sp.x * .5 + .5, sp.y * .5 + .5, fw > .2 && Math.abs(sp.x) < 1.1 && Math.abs(sp.y) < 1.1 && sc === scene ? Math.min(1, (fw - .2) * 3) : 0); } const s = renderer.getDrawingBufferSize(_blV); GFX.grade.uniforms.uRes.value.copy(s); GFX.comp.render(); }
+  else renderer.render(sc, camera);
+}
+$('bGfx').onclick = () => setGfx((GFX.lv + 1) % 3);
+addEventListener('keydown', e => { if (e.target instanceof HTMLInputElement || e.repeat || !$('start').hidden) return; if (e.code === 'KeyU') { setGfx((GFX.lv + 1) % 3); show('Graphics: ' + GFX.names[GFX.lv], ['Smooth and fast for Chromebooks', 'Sharp and detailed', 'Glow, colour grade and max detail: needs a strong computer'][GFX.lv], 2.2); } });
+setGfx(GFX.lv);
+addEventListener('resize', () => { if (GFX.comp) { GFX.comp.setPixelRatio(renderer.getPixelRatio()); GFX.comp.setSize(innerWidth, innerHeight); } });
+
 function loop() {
   requestAnimationFrame(loop);
   const dt = Math.min(clock.getDelta(), 1 / 30);
@@ -9074,10 +9573,10 @@ function loop() {
   audio.update(plane.on ? planeAudio() : foot.boat ? boatAudio() : c, police.state === 'hunt' ? police.dmin : 1e9, heli.g.visible ? Math.hypot(heli.x - c.x, heli.y - (c.gy || 0), heli.z - c.z) : 1e9);
   if (window.__cam) { camera.clearViewOffset(); camera.position.set(...window.__cam.p); camera.lookAt(...window.__cam.t); camera.fov = window.__cam.fov || 60; camera.updateProjectionMatrix(); if (frame % 15 === 1) updateTiles(); } // test hook
   sky.position.copy(camera.position); // the sky dome always sits round the camera, wherever it ended up this frame
-  renderer.render(foot.inside ? inScene : scene, camera);
+  gfxRender(foot.inside ? inScene : scene);
 }
 updateTiles();
-Object.assign(window, { G: { CARS, buildCar, setCar, audio, stopFishing, startDeckWalk, boatPlan, setBoatModel, deckAction, ANIM, ZER, restKey, RESTS, toggleFpv, KIOSK, SHOP, makePlane, buildRodModel, makeBaitModel, GEAR, makeBoat, planeStart, flyMode, DUB, PAR, ADR, MAL, GIZ, REGIONS, goDublin, stepCar, collideCar, get renderer() { return renderer; }, JNG, jungleTakeoff, goAmazon, amazonHome, beachNear, startBeachFishing, toggleBottom, rasAt, seaDist, LAKES, lakeNear, startLakeFishing, onJetty, lakeE, toggleFishCam, get fishCam() { return fishCam; }, updateFoot, marWorld, onMarina, MARINA_DOCK, CLUB, openHangar, paintPlane, planeSpec, GADGETS, seaDist, groundH, KEYS, peds, get trip() { return trip; }, sellTickets, finishTrip, earn, driveEarn, updatePolice, police, plane, openAirport, flyTo, boardPlane, exitPlane, updatePlane, get AWAY() { return AWAY; }, WORLDS, PLANES, TERM, DESK, STAND, itemPic, camera, updateBoat, get input() { return input; }, boat, DOCK, KIOSK, enterBoat, leaveBoat, openShop, setBait, GEAR, BOATS, startBoatFishing, sellCatch, releaseCatch, makeCatchMesh, freed, startSwim, updateSwim, seabedY, spotted, DIVE, UW, divePlatform, DOORS, nearDoor, enterDoor, exitDoor, get room() { return room; }, stepCar, collideCar, insideBuilding, agentsCount: () => agents.length, player, foot, police, heli, agents, peds, MISSIONS, EDGES, BLD, LM, MIS, groundH, seaDist, streetName, nearEdge, onStreet, penOct, toggleFoot, startFishing, railNear, setPolice, startMission, updateFoot, updateCop, updatePolice, updateHeli, updatePeds, input, cam, renderer, camera, scene, TILES, PIERW, pierWorld, PIER, RAILS, fishLog, FISH_TYPES, setCar, show, get paused() { return paused; }, set paused(v) { paused = v; }, get M() { return M; }, set msgT(v) { msgT = v; } } });
+Object.assign(window, { G: { SEA, SKY, SKYG, SKYSTARS, skyHit, BLD, BLAST, GFX, setGfx, blSpawn, blUpdate, MISSIONS, startMission, missionM: () => M, carSkyHit, worldHit, groundH, updateMission, peds, agents, CARS, buildCar, setCar, audio, stopFishing, startDeckWalk, boatPlan, setBoatModel, deckAction, ANIM, ZER, restKey, RESTS, toggleFpv, KIOSK, SHOP, makePlane, buildRodModel, makeBaitModel, GEAR, makeBoat, planeStart, flyMode, DUB, PAR, ADR, MAL, GIZ, REGIONS, goDublin, stepCar, collideCar, get renderer() { return renderer; }, JNG, jungleTakeoff, goAmazon, amazonHome, beachNear, startBeachFishing, toggleBottom, rasAt, seaDist, LAKES, lakeNear, startLakeFishing, onJetty, lakeE, toggleFishCam, get fishCam() { return fishCam; }, updateFoot, marWorld, onMarina, MARINA_DOCK, CLUB, openHangar, paintPlane, planeSpec, GADGETS, seaDist, groundH, KEYS, peds, get trip() { return trip; }, sellTickets, finishTrip, earn, driveEarn, updatePolice, police, plane, openAirport, flyTo, boardPlane, exitPlane, updatePlane, get AWAY() { return AWAY; }, WORLDS, PLANES, TERM, DESK, STAND, itemPic, camera, updateBoat, get input() { return input; }, boat, DOCK, KIOSK, enterBoat, leaveBoat, openShop, setBait, GEAR, BOATS, startBoatFishing, sellCatch, releaseCatch, makeCatchMesh, freed, startSwim, updateSwim, seabedY, spotted, DIVE, UW, divePlatform, DOORS, nearDoor, enterDoor, exitDoor, get room() { return room; }, stepCar, collideCar, insideBuilding, agentsCount: () => agents.length, player, foot, police, heli, agents, peds, MISSIONS, EDGES, BLD, LM, MIS, groundH, seaDist, streetName, nearEdge, onStreet, penOct, toggleFoot, startFishing, railNear, setPolice, startMission, updateFoot, updateCop, updatePolice, updateHeli, updatePeds, input, cam, renderer, camera, scene, TILES, PIERW, pierWorld, PIER, RAILS, fishLog, FISH_TYPES, setCar, show, get paused() { return paused; }, set paused(v) { paused = v; }, get M() { return M; }, set msgT(v) { msgT = v; } } });
 loop();
 </script>
 </body>
