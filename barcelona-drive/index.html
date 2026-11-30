@@ -150,6 +150,10 @@ body.cine #bar,body.cine #tl,body.cine #speedo,body.cine #mapWrap,body.cine #pla
 .newB{align-self:flex-start;background:#ff3b6b;color:#fff;font-weight:800;font-size:11px;border-radius:4px;padding:2px 7px;letter-spacing:.08em}.card .who{font-size:13px;background:rgba(255,255,255,.05);border-radius:6px;padding:6px 8px;line-height:1.35}
 #bMissions{background:var(--taxi);color:#111;border-color:var(--taxi)}#bMissions kbd{background:rgba(0,0,0,.15)}
 #blast{border-left:4px solid #ff3b6b}#blT{font-weight:800}#blS{font-size:12px;opacity:.85}.blBar{display:block;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:4px;overflow:hidden}.blBar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3b6b,#ffcf1f,#3be1ff,#7dff4f)}
+#lock{position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;z-index:4;transition:opacity .15s}#lock i{position:absolute;inset:0;border:3px solid #ff3b6b;border-radius:50%;box-shadow:0 0 12px #ff3b6b,inset 0 0 8px #ff3b6b;animation:lockR 1s linear infinite}#lock b{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;background:#fff;border-radius:50%;box-shadow:0 0 6px #fff}#lock u{position:absolute;inset:-10px;border:2px dashed rgba(255,255,255,.7);border-radius:50%;animation:lockR 3s linear infinite reverse}#lock.gold i{border-color:#ffd34a;box-shadow:0 0 12px #ffd34a}#lock.big i{border-color:#ff8a1f}#lock em{position:absolute;top:70px;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 12px/1 system-ui;color:#fff;text-shadow:0 1px 3px #000;font-style:normal}@keyframes lockR{to{transform:rotate(360deg)}}
+#hitX{position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px;pointer-events:none;z-index:4;opacity:0}#hitX:before,#hitX:after{content:'';position:absolute;left:50%;top:0;width:4px;height:100%;margin-left:-2px;background:linear-gradient(#fff 0 35%,transparent 35% 65%,#fff 65%);border-radius:2px}#hitX:before{transform:rotate(45deg)}#hitX:after{transform:rotate(-45deg)}#hitX.on{animation:hitX .35s ease-out}@keyframes hitX{0%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(.9)}}
+#combo{position:fixed;right:18px;top:38%;pointer-events:none;z-index:4;font:900 34px/1 var(--display,system-ui);color:#ffcf1f;text-shadow:0 3px 0 #000,0 0 18px #ff3b6b;text-align:right;transform-origin:right center}#combo small{display:block;font-size:14px;color:#fff}#combo.pop{animation:cPop .25s ease-out}@keyframes cPop{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+body.slowmo #c{filter:saturate(1.5) contrast(1.12) hue-rotate(-8deg)}body.slowmo:after{content:'';position:fixed;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 180px rgba(60,0,90,.55)}
 #splatScr{position:fixed;inset:0;pointer-events:none;z-index:5}#splatScr i{position:absolute;border-radius:46% 54% 40% 60%/55% 45% 58% 42%;opacity:.85;box-shadow:0 0 0 14px currentColor;filter:blur(1px)}#splatScr.fade{animation:splatF 2.6s ease-in forwards}@keyframes splatF{0%,50%{opacity:1}100%{opacity:0}}
 #wTitle{font-family:var(--display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.06em;color:#ff6b61}
 #wanted.flash #wTitle{color:#6f8dff}
@@ -273,7 +277,7 @@ body.touch #tl{top:calc(env(safe-area-inset-top,0px) + 60px)}
 <canvas id="c"></canvas>
 <div id="lbT" class="lb"></div><div id="lbB" class="lb"></div>
 <div id="cine"><div id="cineTitle"></div><div class="cineRow"><div id="cineFace"></div><div><b id="cineWho"></b><div id="cineLine"></div></div></div><div id="cineDesc"></div><button id="cineGo">Let's go! <kbd>E</kbd></button></div>
-<div id="splatScr" hidden></div>
+<div id="splatScr" hidden></div><div id="lock" hidden><u></u><i></i><b></b><em></em></div><div id="hitX"></div><div id="combo" hidden></div>
 
 <div class="hud" id="tl">
   <div class="chip"><div id="carName">Rossa V12</div><div id="carTag">Mid-engine supercar</div></div>
@@ -363,7 +367,7 @@ body.touch #tl{top:calc(env(safe-area-inset-top,0px) + 60px)}
 
 <div id="touch" hidden>
   <div class="grp"><button class="tb" data-k="left">◀</button><button class="tb" data-k="right">▶</button><div class="col" id="tPitch" hidden><button class="tb" data-k="pu">▲</button><button class="tb" data-k="pd">▼</button></div></div>
-  <div class="grp"><div class="col"><button class="tb" data-k="shoot" style="background:rgba(255,59,107,.6)">SPLAT</button><button class="tb" data-k="run">JUMP</button><button class="tb" data-k="hand">DRIFT</button><button class="tb" data-k="brake">BRAKE</button></div><button class="tb" data-k="gas" style="width:88px;height:120px;border-radius:14px">GAS</button></div>
+  <div class="grp"><div class="col"><button class="tb" data-k="shoot" style="background:rgba(255,59,107,.6)">SPLAT</button><button class="tb" data-k="jet" style="background:rgba(255,138,31,.55)">JET</button><button class="tb" data-k="run">JUMP</button><button class="tb" data-k="hand">DRIFT</button><button class="tb" data-k="brake">BRAKE</button></div><button class="tb" data-k="gas" style="width:88px;height:120px;border-radius:14px">GAS</button></div>
 </div>
 
 <div class="ov" id="start">
@@ -3217,6 +3221,8 @@ const MISSIONS = [
     init(M) { const H = [1.2, 3, 7, 1.2, 10, 14, 5, 18, 9, 22]; M.crates = pathPts(LAP(), 10).map((p, k) => { const o = makeCrate(); o.position.set(p.x, groundH(p.x, p.z) + H[k], p.z); scene.add(o); M.props.push(o); return o; }); } },
   { id: 'blitz', name: '🎈 Balloon Blitz', type: 'blitz', desc: 'Balloons all over Plaça de Catalunya! Pop 12 with the Splat Blaster: click where to shoot, or press Z. Gold ★ balloons give power-ups.', start: onStreet(L.plcat, L.batllo), time: 100, target: 12,
     init(M) { M.pop0 = BLAST.pops; for (const B of BLAST.balloons) blPlaceBalloon(B, { x: M.def.start.x, z: M.def.start.z }, 70); } },
+  { id: 'rampage', name: '🎨 Paint Rampage', type: 'rampage', desc: 'Splat 40 things in 75 seconds: cars, people, balloons, anything! You get Rapid Fire, and the lock-on does the aiming: just hold Z (or SPLAT) and drive.', start: onStreet(L.sagrada, L.glories), time: 75, target: 40,
+    init(M) { M.h0 = BLAST.hits + BLAST.pops; BLAST.pow = 'rapid'; BLAST.powT = 80; for (const B of BLAST.balloons) blPlaceBalloon(B, { x: M.def.start.x, z: M.def.start.z }, 90); } },
   { id: 'heist', name: '💰 Heist Getaway', type: 'heist', desc: 'Stop at the bank on Passeig de Gràcia to grab the money bags. The alarm goes off: get to the hideout at the port before the police box you in!', start: onStreet(L.plcat, L.pedrera), time: 170,
     cps: [{ ...cp(L.pedrera, 'Stop at the bank to grab the bags'), stop: 1 }, cp(L.colom, 'Get to the hideout at the port')] },
   { id: 'takedown', name: '🚓 Takedown', type: 'takedown', desc: 'A thief in a stolen car is driving through town. Ram it 4 times or splat it 12 times with paint (click or Z) before it gets away!', start: onStreet(L.arc, L.glories), time: 100 },
@@ -3438,12 +3444,13 @@ const CAST = { // who gives you each job
   circuit: ['🏁', 'Coach Toni', 'One flying lap. Brake late, go early, no mistakes.'],
   rings: ['✈️', 'Captain Vela', 'Your car has wings now. Thread my rings over the Diagonal!'],
   smash: ['💥', 'Big Max', 'I hung TNT crates over the race track. Smash every single one!'],
+  rampage: ['🤡', 'Pipo the Clown', 'This city is too grey. Paint it! Everything! EVERYTHING!'],
   blitz: ['🎈', 'Pipo the Clown', 'My balloons escaped! Pop twelve before they float away!'],
   stunt: ['🤸', 'Zara', 'The crowd wants air! Big jumps, long flights, clean landings.'],
   heist: ['🕶️', 'Marco', 'The vault on Passeig de Gràcia is open. Grab the bags and get to the hideout at the port. The cops WILL come.'],
   takedown: ['🕵️', 'Detective Sol', 'A thief just stole a car. Stop it before it escapes: ram it or paint it!'],
 };
-const NEWM = ['heist', 'takedown', 'rings', 'smash', 'blitz', 'stunt'];
+const NEWM = ['rampage', 'heist', 'takedown', 'rings', 'smash', 'blitz', 'stunt'];
 for (const m of MISSIONS) if (!m.time) m.time = routeTime(m.start, m.cps, m.type === 'taxi' ? 13 : 20);
 let best = {}; try { best = JSON.parse(localStorage.getItem('bcn-run-best') || '{}'); } catch (e) { best = {}; }
 const saveBest = () => { try { localStorage.setItem('bcn-run-best', JSON.stringify(best)); } catch (e) { } };
@@ -3505,7 +3512,7 @@ function finishMission(ok, text) {
     const prev = best[def.id];
     const better = prev == null || (pts ? val > prev : val < prev);
     if (better) { best[def.id] = val; saveBest(); rec = ' New personal best.'; }
-    const pay = (def.type === 'heist' ? 600 : def.type === 'chase' || def.type === 'takedown' ? 400 : ['rings', 'smash', 'stunt'].includes(def.type) ? 300 : 150) + (better ? 100 : 0); earn(pay, true); rec += ` You earned €${pay}.`;
+    const pay = (def.type === 'heist' ? 600 : def.type === 'chase' || def.type === 'takedown' ? 400 : ['rings', 'smash', 'stunt', 'rampage'].includes(def.type) ? 300 : 150) + (better ? 100 : 0); earn(pay, true); rec += ` You earned €${pay}.`;
   }
   for (const o of M.props || []) scene.remove(o);
   if (M.target) M.target.stun = 0;
@@ -3525,7 +3532,7 @@ function missionTarget() {
   if (!M) return null;
   const d = M.def;
   if (d.type === 'smash') { let bt = null, bd = 1e9; for (const o of M.crates) if (o.visible) { const dd = Math.hypot(o.position.x - player.x, o.position.z - player.z); if (dd < bd) { bd = dd; bt = { x: o.position.x, z: o.position.z, label: 'Smash the crates' }; } } return bt; }
-  if (d.type === 'blitz' || d.type === 'stunt') return null;
+  if (d.type === 'blitz' || d.type === 'stunt' || d.type === 'rampage') return null;
   if (d.type === 'takedown') return M.target ? { x: M.target.x, z: M.target.z, label: 'Stolen car' } : null;
   if (d.cps) return d.cps[M.cp];
   if (d.type === 'speed') return { x: d.radar.x, z: d.radar.z, label: 'Speed camera' };
@@ -3585,6 +3592,10 @@ function updateMission(dt) {
       if (dd > 520) return finishMission(false, 'The thief got away. Stay close and cut corners!');
       if (M.hits >= 4 || M.splats >= 12) { a.stun = 1e9; return finishMission(true, `Stolen car stopped with ${fmt(M.t)} left. Detective Sol is impressed!`); } }
     else obj = 'Looking for the stolen car...';
+  } else if (d.type === 'rampage') {
+    const n = BLAST.hits + BLAST.pops - M.h0; obj = 'Splat everything! Hold Z (or SPLAT): the lock-on aims for you · T slow-mo'; stats.push(['Splats', `${n}/${d.target}`]);
+    if (BLAST.pow !== 'rapid') { BLAST.pow = 'rapid'; BLAST.powT = Math.max(M.t, 1); }
+    if (n >= d.target) { BLAST.pow = null; return finishMission(true, `${n} splats! Total paint chaos with ${fmt(M.t)} to spare!`); }
   } else if (d.type === 'blitz') {
     const n = BLAST.pops - M.pop0; obj = 'Pop balloons with the Splat Blaster (click or Z)'; stats.push(['Popped', `${n}/${d.target}`]);
     if (n >= d.target) return finishMission(true, `${n} balloons popped with ${fmt(M.t)} to spare!`);
@@ -3614,7 +3625,7 @@ function updateMission(dt) {
     if (police.pin >= 3) return finishMission(false, 'Boxed in. The police caught you.');
     if (M.t <= 0) return finishMission(true, `You stayed free for a minute. Final gap: ${Math.round(dist)} m.`);
   }
-  if (M.t <= 0) return finishMission(false, d.type === 'drift' || d.type === 'stunt' ? `Time up at ${Math.round(M.score)} of ${d.target} points.` : d.type === 'blitz' ? `Time up! ${BLAST.pops - M.pop0} of ${d.target} balloons.` : d.type === 'smash' ? 'Out of time. Fly straight at the crates: they smash on contact!' : d.type === 'rings' ? 'Out of time. Keep holding Shift to stay in the air.' : 'Out of time. Try a faster car or cut through the chamfered corners.');
+  if (M.t <= 0) return finishMission(false, d.type === 'drift' || d.type === 'stunt' ? `Time up at ${Math.round(M.score)} of ${d.target} points.` : d.type === 'blitz' ? `Time up! ${BLAST.pops - M.pop0} of ${d.target} balloons.` : d.type === 'rampage' ? `Time up! ${BLAST.hits + BLAST.pops - M.h0} of ${d.target} splats. Drive into the busy streets!` : d.type === 'smash' ? 'Out of time. Fly straight at the crates: they smash on contact!' : d.type === 'rings' ? 'Out of time. Keep holding Shift to stay in the air.' : 'Out of time. Try a faster car or cut through the chamfered corners.');
   $('mObj').textContent = obj;
   $('mStats').innerHTML = stats.map(([k, v]) => `<div><small>${k}</small>${v}</div>`).join('');
 }
@@ -3965,7 +3976,12 @@ function toggleFoot() {
     if (foot.inside) return show('', 'Walk out of the building first.', 1.8);
     if (foot.swim) return show('', 'Swim back to the beach first.', 1.8);
     if (JNG.here(foot.x, foot.z)) return show('', 'Your car is back in Barcelona! Fly home from the lodge (✈ VOOS counter).', 2.6);
-    if (Math.hypot(foot.x - player.x, foot.z - player.z) > 4.5) return show('', 'Walk back to your car to get in.', 1.8);
+    if (Math.hypot(foot.x - player.x, foot.z - player.z) > 4.5) { // your car comes to you, if there's room for it here
+      const gy = walkY(foot.x, foot.z), lx = Math.cos(foot.h), lz = -Math.sin(foot.h); let ok = false;
+      if (foot.y < gy + .5 && Math.abs(gy - groundH(foot.x, foot.z)) < .3) for (const sd of [3, -3, 0]) { const x = foot.x + lx * sd, z = foot.z + lz * sd; if (!penOct(x, z, 2.2) && !worldWater(x, z) && seaDist(x, z) <= 0 && !onPier(x, z) && !regionAt(x, z)) { player.x = x; player.z = z; player.h = foot.h; player.air = 0; player.vy = 0; ok = true; break; } }
+      if (!ok) return show('', IS_TOUCH ? 'No room for your car here. Walk to a street.' : 'No room for your car here: walk out onto a street and press F.', 2.2);
+      show('🚗 Your car is here!', '', 1.5); lastSkid[0] = lastSkid[1] = null;
+    }
     if (foot.fish) stopFishing();
     foot.on = false; scene.remove(foot.p.root); $('footT').textContent = 'Get out';
   }
@@ -6544,8 +6560,10 @@ function updateFoot(dt) {
   if (f.fish) { updateFishing(dt, act, press); f.y = walkY(f.x, f.z); }
   else {
     f.h += (input.left - input.right) * 2.8 * dt;
-    const want = input.up ? (input.run ? (f.inside ? 4.2 : 8.5) : f.inside ? 2.4 : 3.2) : input.down ? -1.6 : 0; // a brisk walk, and a proper sprint with Shift
-    f.v += clamp(want - f.v, -dt * 14, dt * 9);
+    if (IS_TOUCH && input.jet && !f.jet && !f.inside) jetToggle();
+    const jair = f.jet && f.jair, want = (input.up ? (input.run ? (f.inside ? 4.2 : 8.5) : f.inside ? 2.4 : 3.2) : input.down ? -1.6 : 0) * (jair ? 3 : 1); // a brisk walk, and a proper sprint with Shift (and a rocket on your back)
+    f.v += clamp(want - f.v, -dt * (jair ? 6 : 14), dt * (jair ? 16 : 9));
+    const ox = f.x, oz = f.z;
     f.x += Math.sin(f.h) * f.v * dt; f.z += Math.cos(f.h) * f.v * dt;
     if (f.inside) roomCollide(f);
     else {
@@ -6563,12 +6581,20 @@ function updateFoot(dt) {
         for (let it = 0; it < 3; it++) { const e = lakeE(L, f.x, f.z); if (e >= .998) break; const [u, v] = lakeLocal(L, f.x, f.z), k = 1.002 / Math.sqrt(e); [f.x, f.z] = lakeWorld(L, u * k, v * k); }
       }
       shopCollide(f); // the tackle shop's walls, counter and shelves
+      if (f.jet && (worldHit(f.x, f.y + .9, f.z) || worldHit(f.x, f.y + .2, f.z)) && !worldHit(ox, f.y + .9, oz)) { f.x = ox; f.z = oz; f.v *= .3; } // bonk off walls while flying
     }
     const gy = f.inside ? room.heightAt(f.x, f.z) : surfY(f.x, f.z, f.y);
     if (!IS_TOUCH && input.hand && f.y <= gy + .02) f.jv = 4.3;
-    f.jv -= 9.81 * dt; f.y += f.jv * dt; if (f.y < gy) { f.y = f.inside ? lerp(f.y, gy, .5) : gy; f.jv = 0; }
+    const jth = f.jet && !f.inside && (input.hand || input.jet);
+    f.jthr = lerp(f.jthr || 0, jth ? 1 : f.jet && f.y > gy + .3 ? .25 : 0, 1 - Math.exp(-dt * 10));
+    if (jth) f.jv = Math.min(f.jv + 25 * dt, 11);
+    f.jv -= 9.81 * dt; if (f.jet && !jth) f.jv = Math.max(f.jv, -6); // the jetpack lets you float down gently
+    if (f.y > 320) f.jv = Math.min(f.jv, 0);
+    if (f.jet && f.jv > 0 && worldHit(f.x, f.y + 2, f.z)) f.jv = 0; // bump your head under a floating island
+    f.y += f.jv * dt; if (f.y < gy) { f.y = f.inside ? lerp(f.y, gy, .5) : gy; f.jv = 0; }
     f.ph += Math.abs(f.v) * dt * (Math.abs(f.v) > 4 ? 2.2 : 3);
     const amp = clamp(Math.abs(f.v) / 2.4, 0, 1) * (Math.abs(f.v) > 4.5 ? .95 : .55);
+    f.jair = f.y > gy + .5;
     animPerson(f.p, f.ph, amp, f.y > gy + .05 ? .9 : 0);
     if (f.inside) {
       if (f.z > room.D / 2 + .1) exitDoor();
@@ -6629,7 +6655,8 @@ function footPrompt() {
   const d = nearDoor(foot.x, foot.z);
   if (d) { const what = d.type === 'lobby' ? 'the entrance hall' : d.name ? `${d.name} (${TYPE_INFO[d.type].label.toLowerCase()})` : `the ${TYPE_INFO[d.type].label.toLowerCase()}`; return IS_TOUCH ? `Tap here to go into ${what}` : `Press E to go into ${what}`; }
   if (Math.hypot(foot.x - player.x, foot.z - player.z) < 4.5) return IS_TOUCH ? 'Tap here to get in' : 'Press F to get in';
-  return '';
+  if (foot.jet) return IS_TOUCH ? 'Hold JET to fly · SPLAT shoots' : 'Hold Space to fly · W zooms · Z splats · T slow-mo · L takes it off';
+  return IS_TOUCH ? '' : 'L 🚀 jetpack · Z splat (it locks on!) · T slow-mo';
 }
 
 /* ================= DOORS & INTERIORS =================
@@ -7386,7 +7413,7 @@ function resetCar() { // back onto the nearest road, facing the way you were goi
   player.u = player.v = player.r = 0; lastSkid[0] = lastSkid[1] = null;
 }
 
-const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand', ShiftLeft: 'run', ShiftRight: 'run', KeyE: 'act', KeyZ: 'shoot' };
+const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand', ShiftLeft: 'run', ShiftRight: 'run', KeyE: 'act', KeyZ: 'shoot', KeyX: 'shoot' };
 addEventListener('keydown', e => {
   if (e.target instanceof HTMLInputElement) return; // typing a car name
   if (KEYMAP[e.code]) { input[KEYMAP[e.code]] = 1; e.preventDefault(); }
@@ -7397,6 +7424,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyK') { $('tackle').hidden ? openShop() : closeAll(); }
   if (e.code === 'KeyV' && foot.fish && !paused) toggleFishCam();
   if (e.code === 'KeyT' && foot.fish && !paused) toggleBottom();
+  else if (e.code === 'KeyT' && !paused) slowMo();
   if (e.code === 'KeyX' && foot.fish && !paused) { restKey(); renderBaitBar(); }
   if (e.code === 'KeyB' && foot.fish && !paused) { const o = fishLog.own.bait.slice().sort((a, b) => a - b); setBait(o[(o.indexOf(fishLog.gear.bait) + 1) % o.length]); }
   if (e.code === 'KeyP') $('design').hidden ? openDesign() : closeAll();
@@ -7407,6 +7435,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyH' && foot.on && foot.boat && !foot.fish && !foot.boat.swim && !paused) { if (foot.boat.walk) { foot.boat.walk = null; foot.p.head.visible = true; foot.p.body.rotation.x = 0; foot.p.body.position.y = 0; show('', 'Back at the helm.', 1.4); } else startDeckWalk(); }
   if (e.code === 'KeyB' && foot.on && foot.boat && !foot.fish && !paused) { audio.init(); audio.horn(); }
   if (e.code === 'KeyO' && !paused) setPolice(!police.on);
+  if (e.code === 'KeyL' && !paused) jetToggle();
   if (e.code === 'KeyR') resetCar();
   if (e.code === 'KeyN') audio.toggle();
   if (e.code === 'KeyQ' && M) finishMission(false, 'Mission abandoned.');
@@ -9338,7 +9367,8 @@ function blSound(kind, vol = 1) {
   else if (kind === 'splat') { fl.type = 'lowpass'; fl.frequency.setValueAtTime(1800, t); fl.frequency.exponentialRampToValueAtTime(200, t + .2); env(.003, .22, .55); }
   else if (kind === 'pop') { fl.type = 'highpass'; fl.frequency.value = 900; env(.001, .09, .9); }
   else if (kind === 'water') { fl.type = 'bandpass'; fl.frequency.value = 700; fl.Q.value = .8; env(.01, .3, .4); }
-  else if (kind === 'power') { s.stop(t); [523, 659, 784, 1047].forEach((f, i) => { const o = A.createOscillator(), og = A.createGain(); o.type = 'triangle'; o.frequency.value = f; og.gain.setValueAtTime(0, t + i * .07); og.gain.linearRampToValueAtTime(.18, t + i * .07 + .01); og.gain.exponentialRampToValueAtTime(.001, t + i * .07 + .25); o.connect(og); og.connect(audio.master); o.start(t + i * .07); o.stop(t + i * .07 + .3); }); }
+  else if (kind === 'tick' || kind === 'lock') { const o = A.createOscillator(), og = A.createGain(); o.type = kind === 'tick' ? 'square' : 'sine'; o.frequency.setValueAtTime(kind === 'tick' ? 1800 : 880, t); if (kind === 'lock') o.frequency.setValueAtTime(1320, t + .05); og.gain.setValueAtTime(.12 * vol, t); og.gain.exponentialRampToValueAtTime(.001, t + (kind === 'tick' ? .06 : .12)); o.connect(og); og.connect(audio.master); o.start(t); o.stop(t + .14); }
+  else if (kind === 'power') { [523, 659, 784, 1047].forEach((f, i) => { const o = A.createOscillator(), og = A.createGain(); o.type = 'triangle'; o.frequency.value = f; og.gain.setValueAtTime(0, t + i * .07); og.gain.linearRampToValueAtTime(.18, t + i * .07 + .01); og.gain.exponentialRampToValueAtTime(.001, t + i * .07 + .25); o.connect(og); og.connect(audio.master); o.start(t + i * .07); o.stop(t + i * .07 + .3); }); }
 }
 const blCan = () => !paused && !AWAY && !plane.on && !foot.inside && !foot.fish && !foot.swim && !(foot.boat && foot.boat.swim) && $('bigmap').hidden;
 function blMuzzle() { // where the paint comes out, and how fast you're already going
@@ -9350,30 +9380,42 @@ function blMuzzle() { // where the paint comes out, and how fast you're already 
 const _blR = new THREE.Raycaster(), _blV = new THREE.Vector2(), _blT = new THREE.Vector3();
 function blFire() {
   const mz = blMuzzle(), SPD = 58; let dx, dy, dz;
+  const T = BLAST.lock && blTgtOk(BLAST.lock) ? BLAST.lock : null;
+  if (T) { // locked on: work out the exact throw that lands on it (it bends in flight too, if they move)
+    const p = blTgtPos(T), G = 9.81 * .55; let t = Math.hypot(p.x - mz.x, p.y - mz.y, p.z - mz.z) / SPD;
+    for (let k = 0; k < 2; k++) { const q = blTgtPos(T, t); t = Math.hypot(q.x - mz.x, q.y - mz.y, q.z - mz.z) / SPD; }
+    const q = blTgtPos(T, t); t = Math.max(t, .05);
+    const vx = (q.x - mz.x) / t, vy = (q.y - mz.y) / t + .5 * G * t, vz = (q.z - mz.z) / t, V = Math.hypot(vx, vy, vz);
+    dx = vx / V; dy = vy / V; dz = vz / V;
+    blFireDir(mz, dx, dy, dz, V, T, 0); return;
+  }
   if (BLAST.aim && BLAST.mdown) { // aim where the mouse points: walk along that ray until it meets the world
     _blV.set(BLAST.aim[0], BLAST.aim[1]); _blR.setFromCamera(_blV, camera); const o = _blR.ray.origin, d = _blR.ray.direction; let L = 90;
     for (let s = 3; s < 160; s += 1.5) { const x = o.x + d.x * s, y = o.y + d.y * s, z = o.z + d.z * s; if (y < worldH(x, z) || worldHit(x, y, z) || BLAST.balloons.some(B => B.live && (B.x - x) ** 2 + (B.y - y) ** 2 + (B.z - z) ** 2 < .5)) { L = s; break; } }
     _blT.copy(o).addScaledVector(d, L); dx = _blT.x - mz.x; dy = _blT.y - mz.y; dz = _blT.z - mz.z;
     const D = Math.hypot(dx, dy, dz) || 1, tt = D / SPD; dx /= D; dy /= D; dz /= D; dy += .5 * 9.81 * .55 * tt / SPD; // aim up a touch for the drop
   } else { dx = Math.sin(mz.h); dz = Math.cos(mz.h); dy = .07; }
-  const pw = BLAST.pow, n = pw === 'rainbow' ? 3 : 1;
+  blFireDir(mz, dx, dy, dz, SPD, null, 1);
+}
+function blFireDir(mz, dx, dy, dz, SPD, T, carry) {
+  const pw = BLAST.pow, n = pw === 'rainbow' ? 3 : 1, cvx = carry ? mz.vx : 0, cvz = carry ? mz.vz : 0;
   for (let i = 0; i < n; i++) {
     const sp = (i - (n - 1) / 2) * .09, cs = Math.cos(sp), sn = Math.sin(sp), ex = dx * cs + dz * sn, ez = dz * cs - dx * sn;
     const col = pw === 'rainbow' ? (BLAST.col + i * 2) % 6 : BLAST.col;
-    blSpawn(mz.x, mz.y, mz.z, ex * SPD + mz.vx, dy * SPD, ez * SPD + mz.vz, col, pw === 'mega', null);
+    blSpawn(mz.x, mz.y, mz.z, ex * SPD + cvx, dy * SPD, ez * SPD + cvz, col, pw === 'mega', null, T);
   }
-  BLAST.shot = [mz.x, mz.y, mz.z, dx * SPD + mz.vx, dy * SPD, dz * SPD + mz.vz].map(v => Math.round(v * 100) / 100).concat([BLAST.col, pw === 'mega' ? 1 : 0, Date.now()]);
+  BLAST.shot = [mz.x, mz.y, mz.z, dx * SPD + cvx, dy * SPD, dz * SPD + cvz].map(v => Math.round(v * 100) / 100).concat([BLAST.col, pw === 'mega' ? 1 : 0, Date.now()]);
   BLAST.col = (BLAST.col + 1) % 6; BLAST.gunT = 4;
   blSound('shot', pw === 'mega' ? 1.4 : 1);
 }
-function blSpawn(x, y, z, vx, vy, vz, col, mega, from) {
+function blSpawn(x, y, z, vx, vy, vz, col, mega, from, tg = null) {
   let b = BLAST.balls.find(q => !q.on);
   if (!b) { if (BLAST.balls.length >= 90) return; b = { m: new THREE.Mesh(BL_GEO, BL_MAT[0]) }; b.m.castShadow = true; scene.add(b.m); BLAST.balls.push(b); }
-  Object.assign(b, { on: true, x, y, z, vx, vy, vz, col, mega, from, life: 3.5 }); b.m.material = BL_MAT[col]; b.m.visible = true; b.m.scale.setScalar(mega ? 2.6 : 1);
+  Object.assign(b, { on: true, x, y, z, vx, vy, vz, col, mega, from, life: 3.5, tg }); b.m.material = BL_MAT[col]; b.m.visible = true; b.m.scale.setScalar(mega ? 2.6 : 1);
 }
 function blHitBall(b, x, y, z) { // what did this paintball run into?
   const R = b.mega ? .25 : .1;
-  for (const B of BLAST.balloons) if (B.live && (B.x - x) ** 2 + (B.y - y) ** 2 + (B.z - z) ** 2 < (.5 + R) ** 2) { blPop(B, !b.from); return 'pop'; }
+  for (const B of BLAST.balloons) if (B.live && (B.x - x) ** 2 + (B.y - y) ** 2 + (B.z - z) ** 2 < (.75 + R) ** 2) { blPop(B, !b.from); return 'pop'; }
   if (b.from) { // a friend's shot: did it get me?
     const me = foot.on && !foot.boat ? { x: foot.x, y: foot.y, z: foot.z, r: .55, h: 1.9 } : foot.on ? { x: boat.x, y: 0, z: boat.z, r: 1.6, h: 2.5 } : { x: player.x, y: player.vis && player.vis.root ? player.vis.root.position.y : 0, z: player.z, r: 1.9, h: 1.6 };
     if (Math.hypot(me.x - x, me.z - z) < me.r && y > me.y - .2 && y < me.y + me.h) { blScreenSplat(b.col); show('💥 Splat!', `${b.from} got you!`, 1.8); return 'me'; }
@@ -9382,7 +9424,7 @@ function blHitBall(b, x, y, z) { // what did this paintball run into?
     if (Math.hypot(o.x - x, o.z - z) < (car ? 1.9 : .6) && y > o.y - .2 && y < o.y + (car ? 1.6 : 1.9)) { BLAST.hits++; show('💥 Got ' + (a.name || 'them') + '!', '', 1.5); return 'friend'; }
   }
   for (const q of peds) {
-    if (q.x === undefined || Math.abs(q.x - x) > .5 || Math.abs(q.z - z) > .5) continue;
+    if (q.x === undefined || Math.abs(q.x - x) > .6 || Math.abs(q.z - z) > .6) continue;
     const gy = q.kind === 'pier' ? PIER.h : groundH(q.x, q.z); if (y < gy || y > gy + 1.85) continue;
     const l = Math.hypot(b.vx, b.vz) || 1; q.scared = 3; q.dodge = Math.max(q.dodge || 0, .2); const sd = Math.random() < .5 ? 1 : -1; q.dx = -b.vz / l * sd; q.dz = b.vx / l * sd;
     blSplat(q.x, gy, q.z, 0, 1, 0, b.col, b.mega ? 2.4 : 1.1); if (!b.from) BLAST.hits++; return 'ped';
@@ -9402,9 +9444,14 @@ function blScreenSplat(col) {
 }
 function blStep(b, h) {
   const px = b.x, py = b.y, pz = b.z;
+  if (b.tg && blTgtOk(b.tg)) { // a locked shot curves onto its target
+    const q = blTgtPos(b.tg), ex = q.x - b.x, ey = q.y - b.y, ez = q.z - b.z, D = Math.hypot(ex, ey, ez) || 1, V = Math.hypot(b.vx, b.vy, b.vz), k = Math.min(1, h * (D < 6 ? 14 : 5));
+    b.vx += (ex / D * V - b.vx) * k; b.vy += (ey / D * V - b.vy) * k; b.vz += (ez / D * V - b.vz) * k;
+  }
   b.vy -= 9.81 * .55 * h; b.x += b.vx * h; b.y += b.vy * h; b.z += b.vz * h; b.life -= h;
   const x = b.x, y = b.y, z = b.z, big = b.mega ? 2.6 : 1;
   const hit = blHitBall(b, x, y, z);
+  if (hit && !b.from && hit !== 'me') blHitMark(hit);
   if (hit) { blBurst(x, y, z, [PAINT[b.col], PAINT[b.col], '#ffffff'], b.mega ? 1 : .5); if (hit !== 'pop' && hit !== 'me') blSound('splat', .7); if (b.mega) blMega(b, x, y, z); return false; }
   if (worldWater(x, z) && y < .05) { blBurst(x, .05, z, ['#e8f6ff', '#bfe6ff', PAINT[b.col]], .5); blSound('water', .6); return false; }
   const gy = worldH(x, z), pierY = onPier(x, z) ? PIER.h : -1e9, fl = Math.max(gy, pierY);
@@ -9441,7 +9488,7 @@ function blHud() {
   $('blast').hidden = !on; if (!on) return;
   $('blT').textContent = BLAST.pow ? `${POWERS[BLAST.pow].n} · ${Math.ceil(BLAST.powT)} s` : '🎨 Splat Blaster';
   $('blS').textContent = `🎈 ${BLAST.pops} popped · 💥 ${BLAST.hits} splats`;
-  $('blP').style.width = BLAST.pow ? (BLAST.powT / 12 * 100) + '%' : '0%';
+  $('blP').style.width = BLAST.pow ? Math.min(100, BLAST.powT / 12 * 100) + '%' : '0%';
 }
 function blUpdate(dt) {
   const hide = AWAY || foot.inside;
@@ -9458,6 +9505,7 @@ function blUpdate(dt) {
   BLAST.cool -= dt; BLAST.gunT -= dt;
   if (BLAST.pow) { BLAST.powT -= dt; if (BLAST.powT <= 0) BLAST.pow = null; }
   const want = (input.shoot || BLAST.mdown) && blCan();
+  blAimUpdate(dt);
   if (want && BLAST.cool <= 0) { blFire(); BLAST.cool = BLAST.pow === 'rapid' ? .07 : .22; }
   for (const b of BLAST.balls) {
     if (!b.on) continue;
@@ -9475,7 +9523,7 @@ function blUpdate(dt) {
   if (foot.p) {
     if (!blGun) blGun = blGunModel();
     if (blGun.parent !== foot.p.root) foot.p.root.add(blGun);
-    blGun.visible = foot.on && !foot.boat && !foot.fish && !foot.swim && BLAST.gunT > 0;
+    blGun.visible = foot.on && !foot.boat && !foot.fish && !foot.swim && !foot.inside;
     blGun.position.set(-.22, 1.18, .42); blGun.userData.tank.material.color.copy(C(PAINT[BLAST.col])); blGun.userData.tank.material.emissive.copy(C(PAINT[BLAST.col]));
   }
   if (frame % 6 === 0) blHud();
@@ -9490,20 +9538,156 @@ ANIM.push(dt => { try { blUpdate(dt); } catch (e) { console.warn(e); } });
   addEventListener('blur', () => { BLAST.mdown = false; });
 }
 
+/* ================= EASY AIM: lock-on, curving shots, hit markers, combos ================= */
+BLAST.lock = null; BLAST.combo = 0; BLAST.comboT = 0; BLAST.selT = 0;
+const blTgtOk = T => T && (T.k === 'b' ? T.o.live : T.k === 'p' ? T.o.x !== undefined && peds.includes(T.o) : T.k === 'a' ? agents.includes(T.o) : T.o.obj && T.o.obj.visible);
+function blTgtPos(T, t = 0) {
+  const o = T.o;
+  if (T.k === 'b') return { x: o.x, y: o.y, z: o.z };
+  if (T.k === 'p') { const gy = o.kind === 'pier' ? PIER.h : groundH(o.x, o.z); return { x: o.x, y: gy + 1.15, z: o.z }; }
+  if (T.k === 'a') { const s = (o.speed || 0) * t; return { x: o.x + Math.sin(o.h) * s, y: groundH(o.x, o.z) + .8, z: o.z + Math.cos(o.h) * s }; }
+  const p = o.obj.position, car = o.key && o.key.startsWith('car'); return { x: p.x, y: p.y + (car ? .8 : 1.1), z: p.z };
+}
+function blTgtName(T) {
+  if (T.k === 'b') return T.o.gold ? '★ Gold balloon' : '🎈 Balloon';
+  if (T.k === 'p') return '🚶 Person';
+  if (T.k === 'a') return M && M.target === T.o ? '🎯 THIEF' : T.o.police ? '🚓 Police car' : '🚗 Car';
+  return '👫 ' + (T.o.name || 'Friend');
+}
+function blSee(a, b) { // nothing solid in the way?
+  const D = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z), n = Math.ceil(D / 2.5);
+  for (let i = 1; i < n; i++) { const t = i / n, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, z = a.z + (b.z - a.z) * t; if (worldHit(x, y, z) || y < worldH(x, z) - .3) return false; }
+  return true;
+}
+const _blP = new THREE.Vector3();
+function blAimActive() {
+  if (!blCan() || (M && M.intro > 0)) return false;
+  if (foot.on) return !foot.fish && !foot.swim && !foot.inside;
+  return BLAST.gunT > 0 || input.shoot || BLAST.mdown || (M && ['blitz', 'takedown', 'rampage'].includes(M.def.type));
+}
+function blPickTarget(mz) {
+  const fx = Math.sin(mz.h), fz = Math.cos(mz.h), mouse = BLAST.aim && BLAST.mdown, cone = Math.cos((foot.on ? 34 : 24) * Math.PI / 180), R = 85;
+  const C2 = [];
+  const add = (T, bonus) => {
+    const p = blTgtPos(T), dx = p.x - mz.x, dy = p.y - mz.y, dz = p.z - mz.z, d = Math.hypot(dx, dy, dz);
+    if (d < 1.5 || d > (T.k === 'b' ? 110 : R)) return;
+    let sc;
+    if (mouse) { _blP.set(p.x, p.y, p.z).project(camera); if (_blP.z > 1) return; const s = Math.hypot((_blP.x - BLAST.aim[0]) * camera.aspect, _blP.y - BLAST.aim[1]); if (s > .22) return; sc = s * 8 + d / 120; }
+    else { const hd = Math.hypot(dx, dz) || 1, c = (dx * fx + dz * fz) / hd; if (c < cone || Math.abs(dy) > hd * 1.2 + 4) return; sc = (1 - c) * 9 + d / 45; }
+    if (BLAST.lock && BLAST.lock.o === T.o) sc -= .35; // stay locked on rather than flicking about
+    C2.push({ T, sc: sc + bonus, p });
+  };
+  for (const B of BLAST.balloons) if (B.live) add({ k: 'b', o: B }, B.gold ? -.4 : 0);
+  for (const a of agents) if (Math.abs(a.x - mz.x) < R && Math.abs(a.z - mz.z) < R) add({ k: 'a', o: a }, M && M.target === a ? -1.5 : .1);
+  for (const q of peds) if (q.x !== undefined && Math.abs(q.x - mz.x) < 60 && Math.abs(q.z - mz.z) < 60) add({ k: 'p', o: q }, .25);
+  for (const [, a] of MP.av) if (a.obj && a.obj.visible) add({ k: 'f', o: a }, -.6);
+  C2.sort((a, b) => a.sc - b.sc);
+  const eye = { x: mz.x, y: mz.y, z: mz.z };
+  for (let i = 0; i < Math.min(4, C2.length); i++) if (blSee(eye, C2[i].p)) return C2[i].T;
+  return null;
+}
+let blArc = null;
+function blAimUpdate(dt) {
+  const on = blAimActive(), el = $('lock');
+  if (BLAST.comboT > 0) { BLAST.comboT -= dt; if (BLAST.comboT <= 0) { BLAST.combo = 0; $('combo').hidden = true; } }
+  if (!on) { BLAST.lock = null; el.hidden = true; if (blArc) blArc.visible = false; return; }
+  const mz = blMuzzle();
+  BLAST.selT -= dt;
+  if (BLAST.selT <= 0 || (BLAST.lock && !blTgtOk(BLAST.lock))) { BLAST.selT = .12; const T = blPickTarget(mz); if (T && (!BLAST.lock || BLAST.lock.o !== T.o)) blSound('lock', .5); BLAST.lock = T; }
+  const T = BLAST.lock;
+  if (T) {
+    const p = blTgtPos(T); _blP.set(p.x, p.y, p.z).project(camera);
+    if (_blP.z < 1 && Math.abs(_blP.x) < 1.2 && Math.abs(_blP.y) < 1.2) {
+      el.hidden = false; el.style.transform = `translate(${(_blP.x * .5 + .5) * innerWidth}px,${(-_blP.y * .5 + .5) * innerHeight}px)`;
+      el.className = T.k === 'b' && T.o.gold ? 'gold' : T.k === 'a' ? 'big' : '';
+      const d = Math.round(Math.hypot(p.x - mz.x, p.z - mz.z)); el.lastChild.textContent = blTgtName(T) + ' · ' + d + ' m';
+    } else el.hidden = true;
+  } else el.hidden = true;
+  // no target: show where a shot would land
+  if (!blArc) {
+    const N = 44, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    blArc = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: .14, transparent: true, opacity: .75, depthWrite: false })); blArc.frustumCulled = false; scene.add(blArc); blArc.userData.N = N;
+  }
+  if (T || !foot.on) { blArc.visible = false; return; }
+  const P = blArc.geometry.attributes.position, a = P.array, N = blArc.userData.N, SPD = 58, G = 9.81 * .55;
+  let x = mz.x, y = mz.y, z = mz.z, vx = Math.sin(mz.h) * SPD + mz.vx, vy = .07 * SPD, vz = Math.cos(mz.h) * SPD + mz.vz, last = 0;
+  for (let i = 0; i < N; i++) {
+    a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z; last = i;
+    const h = .035; vy -= G * h; x += vx * h; y += vy * h; z += vz * h;
+    if (y < worldH(x, z) || worldHit(x, y, z)) { a[i * 3 + 3] = x; a[i * 3 + 4] = y; a[i * 3 + 5] = z; last = i + 1; break; }
+  }
+  for (let i = last + 1; i < N; i++) { a[i * 3] = a[last * 3]; a[i * 3 + 1] = a[last * 3 + 1]; a[i * 3 + 2] = a[last * 3 + 2]; }
+  P.needsUpdate = true; blArc.visible = true;
+}
+const COMBO_WORDS = [[25, 'PAINT LEGEND!!'], [15, 'PAINT GOD!'], [10, 'INSANE!'], [6, 'AWESOME!'], [3, 'NICE!']];
+function blHitMark(kind) {
+  const x = $('hitX'); x.classList.remove('on'); void x.offsetWidth; x.classList.add('on');
+  blSound('tick');
+  BLAST.combo++; BLAST.comboT = 2.2;
+  if (BLAST.combo >= 2) {
+    const c = $('combo'), w = COMBO_WORDS.find(([n]) => BLAST.combo >= n);
+    c.innerHTML = `x${BLAST.combo} COMBO<small>${w ? w[1] : ''}</small>`; c.hidden = false; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+    if ([5, 10, 15, 25, 40].includes(BLAST.combo)) { earn(BLAST.combo * 2); blSound('power', .7); }
+  }
+}
+
+/* ================= JETPACK: press L on foot, hold Space (or JET) to fly ================= */
+let jetM = null;
+function jetModel() {
+  const g = new THREE.Group(), metal = new THREE.MeshStandardMaterial({ color: C('#c9ced6'), metalness: .9, roughness: .25 }), red = new THREE.MeshStandardMaterial({ color: C('#d6222f'), metalness: .4, roughness: .3 });
+  const fm = new THREE.MeshBasicMaterial({ color: 0xff5a10, transparent: true, opacity: .9, depthWrite: false, toneMapped: false });
+  const fm2 = new THREE.MeshBasicMaterial({ color: 0xffe060, transparent: true, opacity: 1, depthWrite: false, toneMapped: false });
+  const pack = new THREE.Mesh(new THREE.BoxGeometry(.3, .36, .12), red); pack.position.set(0, 1.22, -.2); g.add(pack);
+  g.userData.fl = [];
+  for (const sx of [-.11, .11]) {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(.065, .065, .46, 14), metal); t.position.set(sx, 1.2, -.27); g.add(t);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(.065, 12, 8, 0, 6.3, 0, 1.6), red); cap.position.set(sx, 1.43, -.27); g.add(cap);
+    const noz = new THREE.Mesh(new THREE.CylinderGeometry(.05, .075, .08, 12), metal); noz.position.set(sx, .93, -.27); g.add(noz);
+    const f = new THREE.Mesh(new THREE.ConeGeometry(.085, .8, 12), fm); f.rotation.x = Math.PI; f.position.set(sx, .55, -.27); g.add(f);
+    const f2 = new THREE.Mesh(new THREE.ConeGeometry(.035, .4, 10), fm2); f2.rotation.x = Math.PI; f2.position.set(sx, .7, -.27); g.add(f2);
+    g.userData.fl.push(f, f2);
+  }
+  g.traverse(o => { if (o.isMesh && o.material !== fm && o.material !== fm2) o.castShadow = true; });
+  return g;
+}
+function jetToggle() {
+  if (!foot.on || foot.boat || foot.inside || foot.fish || foot.swim) { show('🚀 Jetpack', IS_TOUCH ? 'Get out of the car first, then hold JET.' : 'Get out of the car first (press F), then press L.', 2.5); return; }
+  foot.jet = !foot.jet;
+  show(foot.jet ? '🚀 Jetpack on!' : 'Jetpack off', foot.jet ? (IS_TOUCH ? 'Hold JET to fly up. Steer with the arrows.' : 'Hold Space to fly up · W to zoom forward · Z to splat from the sky!') : '', 2.5);
+  audio.init();
+}
+const JET = { snd: null, g: null };
+function jetSound(th) {
+  const A = audio.ctx; if (!A || !audio.noise) return;
+  if (!JET.snd) { const s = A.createBufferSource(); s.buffer = audio.noise; s.loop = true; const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700; const g = A.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(audio.master); s.start(); JET.snd = s; JET.g = g; JET.f = f; }
+  const want = audio.on ? th * .45 : 0; JET.g.gain.setTargetAtTime(want, A.currentTime, .06); JET.f.frequency.setTargetAtTime(500 + th * 900, A.currentTime, .1);
+}
+ANIM.push(dt => { try {
+  const f = foot, show2 = f.on && f.jet && !f.boat && !f.inside && !f.swim && !f.fish && f.p;
+  if (f.jet && (!f.on || f.boat || f.inside || f.swim)) f.jet = false;
+  if (show2 && !jetM) jetM = jetModel();
+  if (jetM) { if (show2 && jetM.parent !== f.p.root) f.p.root.add(jetM); jetM.visible = !!show2;
+    const th = show2 ? f.jthr || 0 : 0, t = performance.now() / 60;
+    jetM.userData.fl.forEach((m, i) => { m.visible = th > .05; const s = th * (.8 + Math.sin(t + i * 2.1) * .2 + Math.random() * .15); m.scale.set(1, s, 1); m.position.y = (i % 2 ? .7 : .55) + (1 - s) * (i % 2 ? .2 : .35); }); }
+  jetSound(show2 ? (f.jthr || 0) : 0);
+} catch (e) { console.warn(e); } });
+
 /* ================= GRAPHICS: Low (Chromebooks) · High · Insane ================= */
 const GFX = { lv: 1, names: ['Low', 'High', 'Insane'], comp: null, loading: false, grade: null, bloom: null, rp: null };
 try { const s = localStorage.getItem('bcn-gfx'); GFX.lv = s !== null ? +s : (/CrOS/.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4 ? 0 : (navigator.hardwareConcurrency || 0) >= 8 && !IS_TOUCH ? 2 : 1); } catch (e) { GFX.lv = /CrOS/.test(navigator.userAgent) ? 0 : 1; }
 if (!(GFX.lv >= 0 && GFX.lv <= 2)) GFX.lv = 1;
 const GRADE = { // tone-mapped scene in, finished picture out: colour grade, lens vignette, a hint of fringing, film grain
-  uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uSun: { value: new THREE.Vector3(.5, .5, 0) } },
+  uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uSun: { value: new THREE.Vector3(.5, .5, 0) }, uSpd: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uT; uniform vec2 uRes; uniform vec3 uSun; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uT; uniform vec2 uRes; uniform vec3 uSun; uniform float uSpd; varying vec2 vUv;
   vec3 toSRGB(vec3 c){ c = max(c, 0.); return mix(c * 12.92, 1.055 * pow(c, vec3(1./2.4)) - .055, step(.0031308, c)); }
   float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   void main(){
     vec2 d = vUv - .5; float r2 = dot(d, d);
     vec2 px = 1. / uRes;
     vec3 c = texture2D(tDiffuse, vUv).rgb;
+    // going fast: the edges of the picture streak towards the middle
+    if (uSpd > .01) { vec3 acc = c; float w = 1.; for (int i = 1; i < 7; i++) { float k = float(i) / 7.; vec2 uv = vUv - d * k * uSpd * .07 * smoothstep(.02, .3, r2); acc += texture2D(tDiffuse, uv).rgb * (1. - k * .5); w += 1. - k * .5; } c = acc / w; }
     // gentle sharpening so the detail pops
     vec3 bl = (texture2D(tDiffuse, vUv + vec2(px.x, 0.)).rgb + texture2D(tDiffuse, vUv - vec2(px.x, 0.)).rgb + texture2D(tDiffuse, vUv + vec2(0., px.y)).rgb + texture2D(tDiffuse, vUv - vec2(0., px.y)).rgb) * .25;
     c += (c - bl) * .2;
@@ -9518,6 +9702,10 @@ const GRADE = { // tone-mapped scene in, finished picture out: colour grade, len
       vec2 ax = .5 - uSun.xy; // ghost discs along the line through the middle
       for (int i = 1; i < 4; i++) { vec2 gp = uSun.xy + ax * (float(i) * .55 + .2); float g = length((vUv - gp) * asp); fl += vec3(.45, .7, 1.) * smoothstep(.06 + float(i) * .02, .03, g) * .06 / float(i); }
       c += fl * sv;
+      // god rays: sunlight streaming past buildings and trees
+      vec2 rd = (uSun.xy - vUv) / 28.; vec2 rp = vUv; float ray = 0., rw = 1.;
+      for (int i = 0; i < 28; i++) { rp += rd; vec3 sc = texture2D(tDiffuse, clamp(rp, 0., 1.)).rgb; ray += smoothstep(.86, 1., dot(sc, vec3(.3, .5, .2))) * rw; rw *= .955; }
+      c += vec3(1., .78, .5) * ray / 28. * .8 * uSun.z * smoothstep(1.1, .0, length((vUv - uSun.xy) * asp));
     }
     c = toSRGB(c);
     // grade: golden-hour warmth, teal shadows, rich colour and deeper contrast, like a film
@@ -9557,7 +9745,7 @@ function setGfx(lv) {
 }
 const _gfxF = new THREE.Vector3();
 function gfxRender(sc) {
-  if (GFX.lv === 2 && GFX.comp) { GFX.rp.scene = sc; GFX.rp.camera = camera; GFX.grade.uniforms.uT.value = (frame % 600) * .37; { const sp = _blT.copy(sunDir).multiplyScalar(2000).add(camera.position).project(camera), fw = camera.getWorldDirection(_gfxF).dot(sunDir); GFX.grade.uniforms.uSun.value.set(sp.x * .5 + .5, sp.y * .5 + .5, fw > .2 && Math.abs(sp.x) < 1.1 && Math.abs(sp.y) < 1.1 && sc === scene ? Math.min(1, (fw - .2) * 3) : 0); } const s = renderer.getDrawingBufferSize(_blV); GFX.grade.uniforms.uRes.value.copy(s); GFX.comp.render(); }
+  if (GFX.lv === 2 && GFX.comp) { GFX.rp.scene = sc; GFX.rp.camera = camera; GFX.grade.uniforms.uT.value = (frame % 600) * .37; { const sp = plane.on ? Math.abs(plane.v || plane.spd || 0) : foot.on ? Math.hypot(foot.v || 0, foot.jv || 0) * (foot.jet ? 2 : .5) : Math.hypot(player.u, player.v); GFX.spd = lerp(GFX.spd || 0, clamp((sp - 24) / 40, 0, 1), .08); GFX.grade.uniforms.uSpd.value = sc === scene ? GFX.spd : 0; } { camera.updateMatrixWorld(); const sp = _blT.copy(sunDir).multiplyScalar(2000).add(camera.position).project(camera), fw = camera.getWorldDirection(_gfxF).dot(sunDir); GFX.grade.uniforms.uSun.value.set(sp.x * .5 + .5, sp.y * .5 + .5, fw > .2 && Math.abs(sp.x) < 1.1 && Math.abs(sp.y) < 1.1 && sc === scene ? Math.min(1, (fw - .2) * 3) : 0); } const s = renderer.getDrawingBufferSize(_blV); GFX.grade.uniforms.uRes.value.copy(s); GFX.comp.render(); }
   else renderer.render(sc, camera);
 }
 $('bGfx').onclick = () => setGfx((GFX.lv + 1) % 3);
@@ -9565,9 +9753,20 @@ addEventListener('keydown', e => { if (e.target instanceof HTMLInputElement || e
 setGfx(GFX.lv);
 addEventListener('resize', () => { if (GFX.comp) { GFX.comp.setPixelRatio(renderer.getPixelRatio()); GFX.comp.setSize(innerWidth, innerHeight); } });
 
+const SLOW = { end: 0, ready: 0 }; // slow-motion: everything runs at a third of the speed for a few seconds
+function slowScale() {
+  const now = performance.now(), on = now < SLOW.end;
+  if (on !== document.body.classList.contains('slowmo')) document.body.classList.toggle('slowmo', on);
+  return on ? .3 : 1;
+}
+function slowMo() {
+  const now = performance.now();
+  if (now < SLOW.ready) return show('', `⏱️ Slow-mo is recharging: ${Math.ceil((SLOW.ready - now) / 1000)} s`, 1.2);
+  SLOW.end = now + 4000; SLOW.ready = SLOW.end + 12000; show('⏱️ SLOW-MO', 'Aim and splat while the world crawls!', 1.4); blSound('power', .6);
+}
 function loop() {
   requestAnimationFrame(loop);
-  const dt = Math.min(clock.getDelta(), 1 / 30);
+  const dt = Math.min(clock.getDelta(), 1 / 30) * slowScale();
   frame++;
   try { mpTick(dt); } catch (e) { }
   if (!$('bigmap').hidden) return; // the full map covers the screen: skip the 3D frame
@@ -9713,12 +9912,12 @@ function loop() {
   camera.lookAt(c.x + fx * 3, gy + 1.1 + (camMode === 2 ? .2 : 0), c.z + fz * 3);
   camera.fov = lerp(camera.fov, 60 + clamp(sp * 3.6 / 300, 0, 1) * 16, .05); camera.updateProjectionMatrix();
   if (foot.on) { // over-the-shoulder view when walking; wider when fishing so you see the float
-    const F = foot, fishing = !!F.fish, d = F.swim ? 5 : F.boat && !fishing ? boat.spec.cam : fishing ? 6.5 : 4.4, hh = F.boat && !fishing && !F.swim ? boat.spec.cam * .32 : fishing ? 3 : 2.1;
+    const F = foot, fishing = !!F.fish, d = F.swim ? 5 : F.boat && !fishing ? boat.spec.cam : fishing ? 6.5 : F.jet && F.jair ? 7.5 : 4.4, hh = F.boat && !fishing && !F.swim ? boat.spec.cam * .32 : fishing ? 3 : F.jet && F.jair ? 2.9 : 2.1;
     const aim = F.h + (fishing ? .45 : 0);
     cam.fh = cam.fh === undefined ? aim : cam.fh + angDiff(cam.fh, aim) * (1 - Math.exp(-dt * 4));
     let ftx = F.x - Math.sin(cam.fh) * (F.inside ? 3.2 : d), ftz = F.z - Math.cos(cam.fh) * (F.inside ? 3.2 : d);
     if (F.inside) { ftx = clamp(ftx, -room.W / 2 + .3, room.W / 2 - .3); ftz = clamp(ftz, -room.D / 2 + .3, room.D / 2 - .3); }
-    else if (F.swim || JNG.here(F.x, F.z)) { /* open water, or the jungle (outside the city's walls) */ }
+    else if (F.swim || JNG.here(F.x, F.z) || F.y > walkY(F.x, F.z) + 3) { /* open water, the jungle (outside the city's walls), or up in the air */ }
     else for (let s2 = 1; s2 <= 8; s2++) { const px = lerp(F.x, ftx, s2 / 8), pz = lerp(F.z, ftz, s2 / 8), pc = penOct(px, pz, .4, true); if (pc && pc.p > .6) { ftx = lerp(F.x, ftx, (s2 - 1) / 8); ftz = lerp(F.z, ftz, (s2 - 1) / 8); break; } }
     cam.fx = lerp(cam.fx ?? ftx, ftx, 1 - Math.exp(-dt * 8)); cam.fz = lerp(cam.fz ?? ftz, ftz, 1 - Math.exp(-dt * 8));
     const camYf = F.swim ? (F.y < -1 ? clamp(F.y + 1.3, seabedY(cam.fx, cam.fz) + .5, -.45) : .9) : F.inside ? Math.min(F.y + 2, room.H - .3) : Math.max(F.y + hh, walkY(cam.fx, cam.fz) + 1);
@@ -9827,7 +10026,7 @@ function loop() {
   gfxRender(foot.inside ? inScene : scene);
 }
 updateTiles();
-Object.assign(window, { G: { pedH, makePerson, carAir, CHESTS, RAMPS, rampAt, surfY, gpsRoute, GPS, endIntro, SEA, SKY, SKYG, SKYSTARS, skyHit, BLD, BLAST, GFX, setGfx, blSpawn, blUpdate, MISSIONS, startMission, missionM: () => M, carSkyHit, worldHit, groundH, updateMission, peds, agents, CARS, buildCar, setCar, audio, stopFishing, startDeckWalk, boatPlan, setBoatModel, deckAction, ANIM, ZER, restKey, RESTS, toggleFpv, KIOSK, SHOP, makePlane, buildRodModel, makeBaitModel, GEAR, makeBoat, planeStart, flyMode, DUB, PAR, ADR, MAL, GIZ, REGIONS, goDublin, stepCar, collideCar, get renderer() { return renderer; }, JNG, jungleTakeoff, goAmazon, amazonHome, beachNear, startBeachFishing, toggleBottom, rasAt, seaDist, LAKES, lakeNear, startLakeFishing, onJetty, lakeE, toggleFishCam, get fishCam() { return fishCam; }, updateFoot, marWorld, onMarina, MARINA_DOCK, CLUB, openHangar, paintPlane, planeSpec, GADGETS, seaDist, groundH, KEYS, peds, get trip() { return trip; }, sellTickets, finishTrip, earn, driveEarn, updatePolice, police, plane, openAirport, flyTo, boardPlane, exitPlane, updatePlane, get AWAY() { return AWAY; }, WORLDS, PLANES, TERM, DESK, STAND, itemPic, camera, updateBoat, get input() { return input; }, boat, DOCK, KIOSK, enterBoat, leaveBoat, openShop, setBait, GEAR, BOATS, startBoatFishing, sellCatch, releaseCatch, makeCatchMesh, freed, startSwim, updateSwim, seabedY, spotted, DIVE, UW, divePlatform, DOORS, nearDoor, enterDoor, exitDoor, get room() { return room; }, stepCar, collideCar, insideBuilding, agentsCount: () => agents.length, player, foot, police, heli, agents, peds, MISSIONS, EDGES, BLD, LM, MIS, groundH, seaDist, streetName, nearEdge, onStreet, penOct, toggleFoot, startFishing, railNear, setPolice, startMission, updateFoot, updateCop, updatePolice, updateHeli, updatePeds, input, cam, renderer, camera, scene, TILES, PIERW, pierWorld, PIER, RAILS, fishLog, FISH_TYPES, setCar, show, get paused() { return paused; }, set paused(v) { paused = v; }, get M() { return M; }, set msgT(v) { msgT = v; } } });
+Object.assign(window, { G: { get sunDir() { return sunDir; }, pedH, jetToggle, blAimUpdate, blPickTarget, blFire, blMuzzle, makePerson, carAir, CHESTS, RAMPS, rampAt, surfY, gpsRoute, GPS, endIntro, SEA, SKY, SKYG, SKYSTARS, skyHit, BLD, BLAST, GFX, setGfx, blSpawn, blUpdate, MISSIONS, startMission, missionM: () => M, carSkyHit, worldHit, groundH, updateMission, peds, agents, CARS, buildCar, setCar, audio, stopFishing, startDeckWalk, boatPlan, setBoatModel, deckAction, ANIM, ZER, restKey, RESTS, toggleFpv, KIOSK, SHOP, makePlane, buildRodModel, makeBaitModel, GEAR, makeBoat, planeStart, flyMode, DUB, PAR, ADR, MAL, GIZ, REGIONS, goDublin, stepCar, collideCar, get renderer() { return renderer; }, JNG, jungleTakeoff, goAmazon, amazonHome, beachNear, startBeachFishing, toggleBottom, rasAt, seaDist, LAKES, lakeNear, startLakeFishing, onJetty, lakeE, toggleFishCam, get fishCam() { return fishCam; }, updateFoot, marWorld, onMarina, MARINA_DOCK, CLUB, openHangar, paintPlane, planeSpec, GADGETS, seaDist, groundH, KEYS, peds, get trip() { return trip; }, sellTickets, finishTrip, earn, driveEarn, updatePolice, police, plane, openAirport, flyTo, boardPlane, exitPlane, updatePlane, get AWAY() { return AWAY; }, WORLDS, PLANES, TERM, DESK, STAND, itemPic, camera, updateBoat, get input() { return input; }, boat, DOCK, KIOSK, enterBoat, leaveBoat, openShop, setBait, GEAR, BOATS, startBoatFishing, sellCatch, releaseCatch, makeCatchMesh, freed, startSwim, updateSwim, seabedY, spotted, DIVE, UW, divePlatform, DOORS, nearDoor, enterDoor, exitDoor, get room() { return room; }, stepCar, collideCar, insideBuilding, agentsCount: () => agents.length, player, foot, police, heli, agents, peds, MISSIONS, EDGES, BLD, LM, MIS, groundH, seaDist, streetName, nearEdge, onStreet, penOct, toggleFoot, startFishing, railNear, setPolice, startMission, updateFoot, updateCop, updatePolice, updateHeli, updatePeds, input, cam, renderer, camera, scene, TILES, PIERW, pierWorld, PIER, RAILS, fishLog, FISH_TYPES, setCar, show, get paused() { return paused; }, set paused(v) { paused = v; }, get M() { return M; }, set msgT(v) { msgT = v; } } });
 loop();
 </script>
 </body>
